@@ -919,6 +919,10 @@
       padding: 22px 24px;
       max-width: 460px;
       width: calc(100% - 32px);
+      max-height: 86dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: auto;
       box-shadow: var(--shadow-md);
     }
     dialog::backdrop {
@@ -938,7 +942,11 @@
     .dialog-actions {
       display: flex;
       justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 10px;
+    }
+    .dialog-actions .btn {
+      white-space: nowrap;
     }
 
     .form-grid {
@@ -1016,6 +1024,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .sync-badge.active { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, var(--border)); }
     .sync-badge.pending { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, var(--border)); }
@@ -1207,6 +1217,7 @@
       }
       .mob-btn.compact { min-width: 64px; font-size: 13px; padding: 0 10px; }
       .question-card { touch-action: pan-y; }
+      #btnStar { display: none; }
     }
 
     @media (max-width: 600px) {
@@ -1214,12 +1225,19 @@
       .stat-card { padding: 6px 2px; }
       .stat-label { font-size: 10.5px; }
       .stat-value { font-size: 13.5px; }
-      .topbar-inner { padding: 10px 14px; }
+      .topbar-inner { padding: 10px 12px; gap: 8px; }
+      .topbar-actions { gap: 6px; }
+      .icon-btn { padding: 0 9px; }
+      .brand { gap: 8px; }
+      .brand-title { font-size: 14.5px; }
       .question-card { padding: 18px 15px; }
       .q-stem { font-size: 16px; line-height: 1.65; }
       .option-btn { padding: 12px 13px; }
       .brand-sub { display: none; }
       .icon-btn span.btn-label { display: none; }
+      dialog { padding: 18px 16px; }
+      .dialog-actions { gap: 8px; }
+      .dialog-actions .btn { padding: 0 11px; font-size: 13px; height: 36px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
