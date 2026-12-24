@@ -133,6 +133,7 @@
     }
     [data-theme="dark"] .brand-mark { color: #0B1917; }
 
+    .brand-title-short { display: none; }
     .brand-title {
       font-size: 16px;
       font-weight: 700;
@@ -1110,6 +1111,7 @@
         max-height: 100dvh;
         z-index: 70;
         border-radius: 0;
+        padding-top: calc(16px + env(safe-area-inset-top));
         padding-bottom: calc(16px + env(safe-area-inset-bottom));
       }
       .sidebar.open { display: flex; }
@@ -1165,6 +1167,20 @@
       }
       .q-footer .q-nav-group:first-child {
         display: none;
+      }
+      .q-footer.mob-empty {
+        display: none;
+      }
+      .filter-select, .search-input, .cloud-input, dialog input, dialog select {
+        font-size: 16px;
+      }
+      .filter-select, .search-input {
+        height: 38px;
+      }
+      .bank-bar {
+        -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 90%, transparent 100%);
+        padding-right: 18px;
       }
       .toast {
         bottom: calc(78px + env(safe-area-inset-bottom));
@@ -1230,6 +1246,9 @@
       .icon-btn { padding: 0 9px; }
       .brand { gap: 8px; }
       .brand-title { font-size: 14.5px; }
+      .brand-title-full { display: none; }
+      .brand-title-short { display: inline; }
+      .brand-mark { width: 32px; height: 32px; }
       .question-card { padding: 18px 15px; }
       .q-stem { font-size: 16px; line-height: 1.65; }
       .option-btn { padding: 12px 13px; }
@@ -1238,6 +1257,10 @@
       dialog { padding: 18px 16px; }
       .dialog-actions { gap: 8px; }
       .dialog-actions .btn { padding: 0 11px; font-size: 13px; height: 36px; }
+    }
+
+    @media (max-width: 480px) {
+      .form-grid { grid-template-columns: 1fr; gap: 10px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1255,7 +1278,7 @@
           </svg>
         </div>
         <div style="min-width:0">
-          <div class="brand-title">新华报业传媒 · 全媒体视频编导刷题工具</div>
+          <div class="brand-title"><span class="brand-title-full">新华报业传媒 · 全媒体视频编导刷题工具</span><span class="brand-title-short">新华报业 · 视频编导</span></div>
           <div class="brand-sub" id="brandSub">全量 1431 题 · 4 大题库 · 2026.12.27 笔试冲刺</div>
         </div>
       </div>
@@ -1446,19 +1469,19 @@
   <dialog id="examDialog">
     <h3 class="dialog-title">自定义模拟考试</h3>
     <div class="dialog-body">
-      从全量 832 题中随机抽题组卷，交卷后自动判分并生成各模块正确率报告（错题自动加入错题本）。
+      <span id="examDialogDesc">从当前题库随机抽题组卷，交卷后自动判分并生成各模块正确率报告（错题自动加入错题本）。</span>
       <div class="form-grid">
         <label class="form-field">
-          <span>单选题数量（最多 352）</span>
-          <input type="number" id="examSingle" min="0" max="352" value="25" />
+          <span id="examSingleLabel">单选题数量</span>
+          <input type="number" id="examSingle" min="0" max="100" value="25" />
         </label>
         <label class="form-field">
-          <span>多选题数量（最多 253）</span>
-          <input type="number" id="examMulti" min="0" max="253" value="15" />
+          <span id="examMultiLabel">多选题数量</span>
+          <input type="number" id="examMulti" min="0" max="100" value="15" />
         </label>
         <label class="form-field">
-          <span>判断题数量（最多 227）</span>
-          <input type="number" id="examJudge" min="0" max="227" value="10" />
+          <span id="examJudgeLabel">判断题数量</span>
+          <input type="number" id="examJudge" min="0" max="100" value="10" />
         </label>
         <label class="form-field">
           <span>考试限时（分钟）</span>
@@ -1773,7 +1796,7 @@
           idx = i;
           draftMulti.clear();
           renderAll();
-          $("sidebarSheet").classList.remove("open");
+          closeSheet();
         });
         frag.appendChild(btn);
       });
@@ -1927,7 +1950,7 @@
             ${q.e ? `<div class="feedback-exp"><span class="feedback-exp-label">解析：</span>${escapeHtml(q.e)}</div>` : ""}
           </div>
 
-          <div class="q-footer">
+          <div class="q-footer${(showMultiSubmit || (!isExam && !isStudy && !revealed)) ? "" : " mob-empty"}">
             <div class="q-nav-group">
               <button class="btn btn-secondary" id="btnPrev" ${idx === 0 ? "disabled" : ""}>上一题</button>
               <button class="btn btn-secondary" id="btnNext" ${idx >= list.length - 1 ? "disabled" : ""}>下一题</button>
@@ -2218,7 +2241,7 @@
           renderAll();
         }
       };
-      $("btnRetakeExam").onclick = () => $("examDialog").showModal();
+      $("btnRetakeExam").onclick = () => openExamDialog();
     }
 
     function updateModeUI() {
@@ -2233,7 +2256,7 @@
     function switchMode(nextMode) {
       if (nextMode === "exam") {
         if (!exam.active) {
-          $("examDialog").showModal();
+          openExamDialog();
           return;
         }
       }
@@ -2331,16 +2354,49 @@
     };
 
     // Mobile sheet
-    $("btnOpenSheet").onclick = () => $("sidebarSheet").classList.add("open");
-    $("btnCloseSheet").onclick = () => $("sidebarSheet").classList.remove("open");
+    function openSheet() {
+      $("sidebarSheet").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function closeSheet() {
+      $("sidebarSheet").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+    $("btnOpenSheet").onclick = openSheet;
+    $("btnCloseSheet").onclick = closeSheet;
 
     // Exam dialog
-    $("btnNewExam").onclick = () => $("examDialog").showModal();
+    function getExamLimits() {
+      const bankObj = BANKS.find(b => b.id === activeBank);
+      return {
+        bankTitle: bankObj ? bankObj.title : "当前题库",
+        total: QUESTIONS.length,
+        maxS: QUESTIONS.filter(q => q.t === 1).length,
+        maxM: QUESTIONS.filter(q => q.t === 2).length,
+        maxJ: QUESTIONS.filter(q => q.t === 3).length
+      };
+    }
+    function openExamDialog() {
+      const { bankTitle, total, maxS, maxM, maxJ } = getExamLimits();
+      $("examDialogDesc").textContent = `从「${bankTitle}」全量 ${total} 题中随机抽题组卷，交卷后自动判分并生成各模块正确率报告（错题自动加入错题本）。`;
+      $("examSingleLabel").textContent = `单选题数量（最多 ${maxS}）`;
+      $("examMultiLabel").textContent = `多选题数量（最多 ${maxM}）`;
+      $("examJudgeLabel").textContent = `判断题数量（最多 ${maxJ}）`;
+      $("examSingle").max = String(maxS);
+      $("examMulti").max = String(maxM);
+      $("examJudge").max = String(maxJ);
+      $("examSingle").value = String(Math.min(25, maxS));
+      $("examMulti").value = String(Math.min(15, maxM));
+      $("examJudge").value = String(Math.min(10, maxJ));
+      $("examDialog").showModal();
+    }
+    $("btnNewExam").onclick = () => openExamDialog();
     $("btnCancelExam").onclick = () => $("examDialog").close();
     $("btnStartExam").onclick = () => {
-      const s = Math.max(0, Math.min(352, Number($("examSingle").value) || 0));
-      const m = Math.max(0, Math.min(253, Number($("examMulti").value) || 0));
-      const j = Math.max(0, Math.min(227, Number($("examJudge").value) || 0));
+      const { maxS, maxM, maxJ } = getExamLimits();
+      const s = Math.max(0, Math.min(maxS, Number($("examSingle").value) || 0));
+      const m = Math.max(0, Math.min(maxM, Number($("examMulti").value) || 0));
+      const j = Math.max(0, Math.min(maxJ, Number($("examJudge").value) || 0));
       const mins = Math.max(5, Math.min(180, Number($("examMinutes").value) || 45));
       $("examDialog").close();
       startExam(s, m, j, mins);
@@ -3210,7 +3266,7 @@
     $("mobStar").onclick = () => {
       if (list[idx]) toggleStar(list[idx].id);
     };
-    $("mobSheet").onclick = () => $("sidebarSheet").classList.add("open");
+    $("mobSheet").onclick = openSheet;
 
     let touchStartX = 0;
     let touchStartY = 0;
