@@ -90,9 +90,29 @@
       top: 0;
       z-index: 40;
       background: var(--topbar-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .reading-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: transparent;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .reading-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--brand);
+      opacity: 0.72;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .topbar-inner {
@@ -1168,70 +1188,265 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    .mobile-panel-footer { display: none; }
     .mobile-bottom-bar { display: none; }
 
-    /* Mobile Adaptations */
+    /* Mobile Adaptations (iOS / Linear-grade Minimalist Polish) */
     @media (max-width: 768px) {
-      .topbar-inner { padding: 0 12px; gap: 6px; height: 52px; }
-      .brand-title, .brand-divider { display: none; }
-      .bank-select { font-size: 14px; font-weight: 600; color: var(--text); padding: 4px 22px 4px 4px; max-width: 155px; }
-      .topbar-progress { font-size: 12px; padding: 0 4px; }
+      .topbar-inner {
+        padding: 0 14px;
+        gap: 8px;
+        height: 52px;
+      }
+      .brand {
+        gap: 8px;
+        flex: 1;
+        min-width: 0;
+      }
+      .brand-mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+      }
+      .brand-title,
+      .brand-divider,
+      .topbar-progress,
+      #btnOpenSheet,
+      #btnReset {
+        display: none;
+      }
+      .bank-select-wrap {
+        flex: 1;
+        min-width: 0;
+      }
+      .bank-select {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: var(--text);
+        padding: 5px 24px 5px 4px;
+        max-width: 100%;
+        width: auto;
+      }
+      .topbar-actions {
+        gap: 4px;
+      }
       .icon-btn span.btn-label { display: none; }
-      .icon-btn { width: 32px; padding: 0; }
-      .container { padding: 14px 12px calc(86px + env(safe-area-inset-bottom)); }
-      .utility-panel { padding: 14px 12px; border-radius: 16px; }
-      .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-      .stat-card { padding: 7px 4px; text-align: center; align-items: center; }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 10px;
+      }
+
+      .container {
+        padding: 14px 12px calc(92px + env(safe-area-inset-bottom));
+      }
+
+      /* Mobile Utility Panel */
+      .utility-panel {
+        padding: 14px;
+        border-radius: 18px;
+        margin-bottom: 14px;
+      }
+      .bank-bar {
+        margin-bottom: 12px;
+        -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+        mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+        padding-right: 20px;
+      }
+      .bank-pill {
+        padding: 6px 11px;
+        font-size: 12.5px;
+      }
+      .stats-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .stat-card {
+        padding: 8px 3px;
+        text-align: center;
+        align-items: center;
+        border-radius: 10px;
+      }
       .stat-label { font-size: 10.5px; }
-      .stat-value { font-size: 13.5px; }
-      .question-card { padding: 20px 16px 18px; }
-      .card { border-radius: 18px; }
-      .q-stem { font-size: 17px; line-height: 1.66; margin-bottom: 20px; }
-      .option-btn { padding: 12px 13px; border-radius: 12px; }
-      .option-text { font-size: 15px; }
+      .stat-value { font-size: 14px; }
+      .mode-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding: 4px;
+      }
+      .mode-tabs::-webkit-scrollbar { display: none; }
+      .mode-tab {
+        flex-shrink: 0;
+        padding: 7px 11px;
+        font-size: 13px;
+      }
+      .filters-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .filters-row .search-box {
+        grid-column: 1 / -1;
+        min-width: 0;
+      }
+      .filters-row .toggle-inline {
+        grid-column: span 1;
+        font-size: 12.5px;
+        padding: 2px 0;
+      }
+      .filter-select, .search-input, .cloud-input, dialog input, dialog select {
+        font-size: 16px;
+      }
+      .filter-select, .search-input {
+        height: 40px;
+        border-radius: 11px;
+      }
+      .mobile-panel-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .mobile-reset-link {
+        border: none;
+        background: transparent;
+        color: var(--danger);
+        font-size: 12.5px;
+        font-weight: 500;
+        padding: 4px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      /* Mobile Floating Question Card */
+      .card {
+        border-radius: 20px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03), 0 10px 28px -10px rgba(24, 24, 27, 0.08);
+      }
+      [data-theme="dark"] .card {
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 32px -12px rgba(0, 0, 0, 0.52);
+      }
+      .question-card {
+        padding: 22px 18px 20px;
+        touch-action: pan-y;
+      }
+      .q-header {
+        margin-bottom: 18px;
+        gap: 8px;
+      }
+      .q-tags {
+        width: 100%;
+        gap: 6px;
+      }
+      .q-index {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+      .q-stem {
+        font-size: 17.5px;
+        line-height: 1.68;
+        letter-spacing: -0.01em;
+        margin-bottom: 22px;
+      }
+      .options-list {
+        gap: 10px;
+      }
+      .option-btn {
+        padding: 14px 14px;
+        min-height: 52px;
+        border-radius: 14px;
+        gap: 12px;
+        align-items: center;
+      }
+      .option-btn:active:not(:disabled) {
+        transform: scale(0.986);
+      }
+      .option-key {
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+        margin-top: 0;
+      }
+      .option-text {
+        font-size: 15.5px;
+        line-height: 1.56;
+      }
+      .feedback-box {
+        margin-top: 18px;
+        padding: 14px 15px;
+        border-radius: 14px;
+      }
+      .feedback-exp {
+        font-size: 14px;
+        line-height: 1.7;
+      }
+      .q-footer {
+        margin-top: 20px;
+        padding-top: 14px;
+      }
       .q-footer .q-nav-group:first-child { display: none; }
+      .q-footer .q-nav-group:last-child { width: 100%; }
+      .q-footer .q-nav-group:last-child .btn { flex: 1; height: 42px; border-radius: 12px; }
       .q-footer.mob-empty { display: none; }
       .desktop-kbd-hint { display: none; }
-      .filter-select, .search-input, .cloud-input, dialog input, dialog select { font-size: 16px; }
-      .filter-select, .search-input { height: 38px; }
-      .bank-bar {
-        -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-        mask-image: linear-gradient(to right, #000 90%, transparent 100%);
-        padding-right: 18px;
-      }
+      #btnStar { display: none; }
+
+      /* Mobile Fullscreen Answer Sheet */
       .sidebar {
         width: 100vw;
         border-left: none;
-        padding-top: calc(16px + env(safe-area-inset-top));
-        padding-bottom: calc(16px + env(safe-area-inset-bottom));
+        padding: calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+      }
+      .sheet-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .sheet-cell {
+        height: 42px;
+        border-radius: 11px;
+        font-size: 13.5px;
       }
       .kbd-hint { display: none; }
-      .toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
-      .question-card { touch-action: pan-y; }
-      #btnStar { display: none; }
 
+      /* Floating Frosted-Glass Bottom Dock */
       .mobile-bottom-bar {
         display: grid;
-        grid-template-columns: 1fr auto auto 1fr;
-        gap: 8px;
+        grid-template-columns: 1fr 44px auto 1fr;
+        gap: 6px;
         align-items: center;
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
         z-index: 50;
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-        background: var(--topbar-bg);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-top: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 18px;
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 30px -6px rgba(24, 24, 27, 0.14), 0 1px 2px rgba(24, 24, 27, 0.06);
+      }
+      [data-theme="dark"] .mobile-bottom-bar {
+        background: color-mix(in srgb, var(--surface) 88%, transparent);
+        box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.58), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
       }
       .mob-btn {
-        height: 42px;
+        height: 44px;
         padding: 0 12px;
-        border-radius: 11px;
-        border: 1px solid var(--border);
-        background: var(--surface);
+        border-radius: 13px;
+        border: 1px solid transparent;
+        background: var(--surface-2);
         color: var(--text);
         font-size: 14px;
         font-weight: 500;
@@ -1241,23 +1456,39 @@
         gap: 5px;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+        transition: transform 0.12s ease, background 0.14s ease, color 0.14s ease;
       }
-      .mob-btn:active:not(:disabled) { transform: scale(0.98); }
-      .mob-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+      .mob-btn:active:not(:disabled) { transform: scale(0.96); }
+      .mob-btn:disabled { opacity: 0.36; cursor: not-allowed; }
       .mob-btn.primary {
         background: var(--brand);
-        border-color: var(--brand);
         color: var(--brand-text);
+        font-weight: 600;
+      }
+      .mob-btn.star-pill {
+        padding: 0;
+        width: 44px;
+        font-size: 18px;
       }
       .mob-btn.starred {
         color: var(--warn);
         border-color: var(--warn-border);
         background: var(--warn-bg);
       }
-      .mob-btn.compact { min-width: 64px; font-size: 13px; padding: 0 10px; }
-      dialog { padding: 18px 16px; }
+      .mob-btn.compact {
+        min-width: 68px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        padding: 0 12px;
+      }
+
+      .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+      }
+      dialog { padding: 20px 18px; border-radius: 20px; }
       .dialog-actions { gap: 8px; }
-      .dialog-actions .btn { padding: 0 11px; font-size: 13px; height: 36px; }
+      .dialog-actions .btn { padding: 0 12px; font-size: 13.5px; height: 38px; }
     }
 
     @media (max-width: 480px) {
@@ -1312,6 +1543,9 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
       </div>
+    </div>
+    <div class="reading-progress" aria-hidden="true">
+      <div class="reading-progress-fill" id="readingProgressFill"></div>
     </div>
   </header>
 
@@ -1414,6 +1648,10 @@
             错题答对自动移出
           </label>
         </div>
+        <div class="mobile-panel-footer">
+          <span>左右横滑卡片即可切题</span>
+          <button class="mobile-reset-link" id="btnMobileReset">重置当前题库进度</button>
+        </div>
       </div>
     </section>
 
@@ -1463,7 +1701,7 @@
   <!-- Mobile Sticky Bottom Bar -->
   <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="移动端快捷操作">
     <button class="mob-btn" id="mobPrev" aria-label="上一题">‹ 上一题</button>
-    <button class="mob-btn compact" id="mobStar" aria-label="收藏本题">☆ 收藏</button>
+    <button class="mob-btn star-pill" id="mobStar" aria-label="收藏本题" title="收藏本题">☆</button>
     <button class="mob-btn compact tabular" id="mobSheet" aria-label="打开答题卡">0/0</button>
     <button class="mob-btn primary" id="mobNext" aria-label="下一题">下一题 ›</button>
   </nav>
@@ -2334,7 +2572,13 @@
       $("mobSheet").textContent = `${idx + 1}/${list.length}`;
       const starBtn = $("mobStar");
       starBtn.classList.toggle("starred", !!isStar);
-      starBtn.textContent = isStar ? "★ 已藏" : "☆ 收藏";
+      starBtn.textContent = isStar ? "★" : "☆";
+      starBtn.setAttribute("aria-label", isStar ? "取消收藏" : "收藏本题");
+      const progFill = $("readingProgressFill");
+      if (progFill) {
+        const pct = list.length ? Math.round(((idx + 1) / list.length) * 100) : 0;
+        progFill.style.width = pct + "%";
+      }
     }
 
     function renderAll() {
@@ -3243,6 +3487,7 @@
 
     // Reset dialog
     $("btnReset").onclick = () => $("resetDialog").showModal();
+    if ($("btnMobileReset")) $("btnMobileReset").onclick = () => $("resetDialog").showModal();
     $("btnCancelReset").onclick = () => $("resetDialog").close();
     $("btnConfirmReset").onclick = () => {
       const bs = curBankStore();
