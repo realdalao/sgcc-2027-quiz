@@ -452,8 +452,14 @@
       box-shadow: var(--shadow-sm);
     }
 
+    #mainCard {
+      overflow: hidden;
+      overscroll-behavior-x: contain;
+    }
+
     .question-card {
       padding: 24px 26px;
+      will-change: transform, opacity;
     }
 
     .q-header {
@@ -1969,8 +1975,8 @@
         btn.addEventListener("click", () => handleSelect(q, btn.dataset.key));
       });
       $("btnStar").onclick = () => toggleStar(q.id);
-      $("btnPrev").onclick = () => goStep(-1);
-      $("btnNext").onclick = () => goStep(1);
+      $("btnPrev").onclick = () => goStep(-1, true);
+      $("btnNext").onclick = () => goStep(1, true);
       if ($("btnConfirmMulti")) $("btnConfirmMulti").onclick = () => submitMulti(q);
       if ($("btnRedo")) {
         $("btnRedo").onclick = () => {
@@ -3265,14 +3271,14 @@
       const q = list[idx];
       const k = e.key.toLowerCase();
 
-      if (k === "arrowleft") { e.preventDefault(); goStep(-1); }
-      else if (k === "arrowright") { e.preventDefault(); goStep(1); }
+      if (k === "arrowleft") { e.preventDefault(); goStep(-1, true); }
+      else if (k === "arrowright") { e.preventDefault(); goStep(1, true); }
       else if (k === "s") { e.preventDefault(); toggleStar(q.id); }
       else if (k === "enter" || k === " ") {
         e.preventDefault();
         const confirmBtn = $("btnConfirmMulti");
         if (confirmBtn) confirmBtn.click();
-        else goStep(1);
+        else goStep(1, true);
       } else {
         const map = { "1": "A", "2": "B", "3": "C", "4": "D", "5": "E", "a": "A", "b": "B", "c": "C", "d": "D", "e": "E" };
         const letter = map[k];
@@ -3385,11 +3391,18 @@
         return;
       }
 
+      slideOutAndStep(delta, card);
+    }, { passive: true });
+
+    function slideOutAndStep(delta, card) {
       if (prefersReducedMotion() || !card) {
         goStep(delta, false);
         return;
       }
-
+      if (swipeAnimTimer) {
+        clearTimeout(swipeAnimTimer);
+        swipeAnimTimer = null;
+      }
       card.style.transition = "transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease";
       card.style.transform = `translate3d(${delta > 0 ? "-76px" : "76px"}, 0, 0)`;
       card.style.opacity = "0";
@@ -3397,7 +3410,55 @@
         swipeAnimTimer = null;
         goStep(delta, true);
       }, 135);
-    }, { passive: true });
+    }
+
+    // Desktop trackpad / horizontal wheel swipe with macOS inertia lock
+    let wheelAccumX = 0;
+    let wheelLockUntil = 0;
+    let wheelResetTimer = null;
+
+    mainCard.addEventListener("wheel", e => {
+      if (!canSwipeCard()) return;
+      const ax = Math.abs(e.deltaX);
+      const ay = Math.abs(e.deltaY);
+      if (ax <= ay * 1.3 || ax < 3) return;
+
+      e.preventDefault();
+      const now = Date.now();
+      clearTimeout(wheelResetTimer);
+      wheelResetTimer = setTimeout(() => {
+        if (wheelAccumX !== 0) {
+          wheelAccumX = 0;
+          resetCardSwipe(mainCard.querySelector(".question-card"), true);
+        }
+      }, 160);
+
+      if (now < wheelLockUntil) return;
+
+      wheelAccumX += e.deltaX;
+      const card = mainCard.querySelector(".question-card");
+      const delta = wheelAccumX > 0 ? 1 : -1;
+      const atEdge = (delta < 0 && idx <= 0) || (delta > 0 && idx >= list.length - 1);
+
+      if (card && !prefersReducedMotion()) {
+        const damped = atEdge
+          ? Math.max(-24, Math.min(24, -wheelAccumX * 0.2))
+          : Math.max(-72, Math.min(72, -wheelAccumX * 0.55));
+        card.style.transition = "none";
+        card.style.transform = `translate3d(${damped}px, 0, 0)`;
+        card.style.opacity = atEdge ? "1" : String(Math.max(0.68, 1 - Math.abs(damped) / 300));
+      }
+
+      if (Math.abs(wheelAccumX) >= 65) {
+        wheelAccumX = 0;
+        wheelLockUntil = now + 480;
+        if (atEdge) {
+          resetCardSwipe(card, true);
+        } else {
+          slideOutAndStep(delta, card);
+        }
+      }
+    }, { passive: false });
 
     function rebuildBankFilters() {
       const c1 = QUESTIONS.filter(q => q.t === 1).length;
