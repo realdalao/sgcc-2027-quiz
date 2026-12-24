@@ -2936,7 +2936,7 @@
       updateCloudUI();
       try {
         const data = await cloudRequest("GET", `https://api.github.com/gists/${encodeURIComponent(cloudState.gistId)}`);
-        const fileObj = data.files && (data.files[CLOUD_GIST_FILENAME] || Object.values(data.files)[0]);
+        const fileObj = data.files && data.files[CLOUD_GIST_FILENAME];
         let remote = null;
         if (fileObj && fileObj.content) {
           try {
