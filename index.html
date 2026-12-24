@@ -29,6 +29,10 @@
       --warn: #B45309;
       --warn-bg: #FFFBEB;
       --warn-border: #FDE68A;
+      --warn-text: #FFFFFF;
+      --judge: #0369A1;
+      --judge-bg: #F0F9FF;
+      --judge-border: #BAE6FD;
       --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
       --shadow-md: 0 1px 2px rgba(24, 24, 27, 0.03), 0 14px 36px -10px rgba(24, 24, 27, 0.08);
       --shadow-drawer: -16px 0 48px rgba(24, 24, 27, 0.12);
@@ -60,8 +64,12 @@
       --danger-bg: rgba(248, 113, 113, 0.10);
       --danger-border: rgba(248, 113, 113, 0.28);
       --warn: #FBBF24;
-      --warn-bg: rgba(251, 191, 36, 0.10);
-      --warn-border: rgba(251, 191, 36, 0.28);
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.34);
+      --warn-text: #111113;
+      --judge: #38BDF8;
+      --judge-bg: rgba(56, 189, 248, 0.12);
+      --judge-border: rgba(56, 189, 248, 0.30);
       --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
       --shadow-md: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 44px -12px rgba(0, 0, 0, 0.55);
       --shadow-drawer: -16px 0 48px rgba(0, 0, 0, 0.45);
@@ -562,6 +570,11 @@
     .question-card {
       padding: 34px 38px 30px;
       will-change: transform, opacity;
+      position: relative;
+    }
+
+    .question-card.is-multi {
+      box-shadow: inset 0 3px 0 var(--warn);
     }
 
     .q-header {
@@ -583,28 +596,98 @@
     .tag {
       display: inline-flex;
       align-items: center;
+      gap: 5px;
       padding: 3px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 500;
       letter-spacing: -0.01em;
+      line-height: 1.45;
     }
 
-    .tag-type {
+    .tag svg {
+      flex-shrink: 0;
+    }
+
+    .tag-type,
+    .tag-type-1 {
       background: var(--brand);
       color: var(--brand-text);
+      border: 1px solid var(--brand);
+      font-weight: 600;
+    }
+
+    .tag-type-2 {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1.5px solid var(--warn-border);
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 3px 10px;
+    }
+
+    .tag-type-3 {
+      background: var(--judge-bg);
+      color: var(--judge);
+      border: 1px solid var(--judge-border);
+      font-weight: 600;
     }
 
     .tag-sec {
       background: var(--surface-2);
       color: var(--text-secondary);
+      border: 1px solid var(--border);
     }
 
-    .q-index {
+    .q-index,
+    .q-index-text {
       font-size: 12.5px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
       margin-left: 2px;
+    }
+
+    .multi-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 13px;
+      margin: -10px 0 18px;
+      border-radius: 12px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .multi-banner-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+      min-width: 0;
+    }
+
+    .multi-banner-left svg {
+      flex-shrink: 0;
+    }
+
+    .multi-count {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--warn) 14%, transparent);
+      color: var(--warn);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .multi-count.has-pick {
+      background: var(--warn);
+      color: var(--warn-text);
     }
 
     #btnStar {
@@ -705,6 +788,10 @@
       align-self: center;
     }
 
+    .question-card.is-multi .option-key {
+      border-radius: 7px;
+    }
+
     .option-btn.selected {
       border-color: var(--brand);
       background: var(--surface);
@@ -714,6 +801,16 @@
       background: var(--brand);
       border-color: var(--brand);
       color: var(--brand-text);
+    }
+
+    .question-card.is-multi .option-btn.selected {
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+    .question-card.is-multi .option-btn.selected .option-key {
+      background: var(--warn);
+      border-color: var(--warn);
+      color: var(--warn-text);
     }
 
     .option-btn.correct {
@@ -763,7 +860,8 @@
     .feedback-box.err { border-left-color: var(--danger); background: var(--danger-bg); }
     .feedback-box.info { border-left-color: var(--brand); background: var(--surface-2); }
 
-    .feedback-head {
+    .feedback-head,
+    .feedback-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -772,9 +870,12 @@
       font-size: 14px;
       margin-bottom: 4px;
     }
-    .feedback-box.ok .feedback-head { color: var(--success); }
-    .feedback-box.err .feedback-head { color: var(--danger); }
-    .feedback-box.info .feedback-head { color: var(--text); }
+    .feedback-box.ok .feedback-head,
+    .feedback-box.ok .feedback-title { color: var(--success); }
+    .feedback-box.err .feedback-head,
+    .feedback-box.err .feedback-title { color: var(--danger); }
+    .feedback-box.info .feedback-head,
+    .feedback-box.info .feedback-title { color: var(--text); }
 
     .feedback-detail { font-size: 13.5px; color: var(--text-secondary); }
     .feedback-exp {
@@ -1348,10 +1449,16 @@
         width: 100%;
         gap: 6px;
       }
-      .q-index {
+      .q-index,
+      .q-index-text {
         margin-left: auto;
         font-size: 12px;
         color: var(--text-muted);
+      }
+      .multi-banner {
+        padding: 8px 11px;
+        margin: -8px 0 14px;
+        font-size: 12.5px;
       }
       .q-stem {
         font-size: 17.5px;
@@ -2163,12 +2270,26 @@
 
       const showMultiSubmit = q.t === 2 && !revealed;
       const canRedo = !isExam && !isStudy && revealed;
+      const typeIcons = {
+        1: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`,
+        2: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><polyline points="5.2 8.2 7.2 10.2 11 6"/></svg>`,
+        3: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 8.5 5.2 11 9 5.5"/><line x1="10.5" y1="5.5" x2="14" y2="11"/><line x1="14" y1="5.5" x2="10.5" y2="11"/></svg>`
+      };
+      const multiCount = draftMulti.size;
+      const multiBannerHtml = showMultiSubmit ? `
+          <div class="multi-banner" role="note">
+            <span class="multi-banner-left">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><polyline points="5.2 8.2 7.2 10.2 11 6"/></svg>
+              <span>${isExam ? "多选题 · 可勾选多项，完成后点击下方保存" : "多选题 · 选齐所有正确项后点击「确认提交」"}</span>
+            </span>
+            <span class="multi-count${multiCount > 0 ? " has-pick" : ""}">${multiCount > 0 ? `已选 ${multiCount} 项` : "未选"}</span>
+          </div>` : "";
 
       mainCard.innerHTML = `
-        <div class="question-card">
+        <div class="question-card${q.t === 2 ? " is-multi" : ""}">
           <div class="q-header">
             <div class="q-tags">
-              <span class="tag tag-type-${q.t}">${TYPE_NAMES[q.t]}</span>
+              <span class="tag tag-type-${q.t}">${typeIcons[q.t] || ""}${TYPE_NAMES[q.t]}</span>
               <span class="tag tag-sec">${SEC_NAMES[q.s]}</span>
               <span class="q-index-text tabular">题号 #${q.id} · 第 ${idx + 1} / ${list.length} 题</span>
             </div>
@@ -2182,7 +2303,7 @@
           </div>
 
           <h2 class="q-stem">${escapeHtml(q.q)}</h2>
-
+          ${multiBannerHtml}
           <div class="options-list" id="optionsList">${optionsHtml}</div>
 
           <div class="${fbClass}">
@@ -2200,7 +2321,7 @@
               <button class="btn btn-secondary" id="btnNext" ${idx >= list.length - 1 ? "disabled" : ""}>下一题</button>
             </div>
             <div class="q-nav-group">
-              ${showMultiSubmit ? `<button class="btn btn-primary" id="btnConfirmMulti">${isExam ? "保存多选并下一题" : "确认提交 (Enter)"}</button>` : ""}
+              ${showMultiSubmit ? `<button class="btn btn-primary" id="btnConfirmMulti">${isExam ? (multiCount > 0 ? `保存已选 ${multiCount} 项并下一题` : "保存多选并下一题") : (multiCount > 0 ? `确认提交 · 已选 ${multiCount} 项` : "确认提交 (Enter)")}</button>` : ""}
               ${!isExam && !isStudy && !revealed ? `<button class="btn btn-secondary" id="btnPeek">直接看答案</button>` : ""}
             </div>
           </div>
