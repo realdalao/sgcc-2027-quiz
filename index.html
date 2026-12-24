@@ -649,13 +649,42 @@
 
 
     #btnStar {
-      height: 30px;
-      padding: 0 11px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text-secondary);
-      font-size: 12.5px;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+    }
+
+    .btn-icon-sm {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+    }
+
+    .stat-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-label svg,
+    .mode-tab svg {
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .mode-tab.active svg {
+      opacity: 1;
     }
     #btnStar:hover {
       background: var(--surface-hover);
@@ -1458,6 +1487,7 @@
       .q-footer .q-nav-group:first-child { display: none; }
       .q-footer .q-nav-group:last-child { width: 100%; }
       .q-footer .q-nav-group:last-child .btn { flex: 1; height: 42px; border-radius: 12px; }
+      .q-footer .q-nav-group:last-child .btn-icon { flex: 0 0 46px; width: 46px; }
       .q-footer.mob-empty { display: none; }
       .desktop-kbd-hint { display: none; }
       #btnStar { display: none; }
@@ -1587,13 +1617,11 @@
 
       <div class="topbar-actions">
         <span class="topbar-progress tabular" id="mobileSummaryText">0/120</span>
-        <button class="icon-btn" id="btnToggleMobilePanels" aria-expanded="false" title="展开/收起模式、筛选与统计">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
-          <span class="btn-label" id="mobileToggleLabel">筛选与模式</span>
+        <button class="icon-btn icon-only" id="btnToggleMobilePanels" aria-expanded="false" aria-label="筛选与模式" title="筛选与模式">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
         </button>
-        <button class="icon-btn" id="btnOpenSheet" aria-label="打开答题卡" title="答题卡">
+        <button class="icon-btn icon-only" id="btnOpenSheet" aria-label="答题卡" title="答题卡">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span class="btn-label">答题卡</span>
         </button>
         <button class="icon-btn icon-only" id="btnBackup" aria-label="云同步与进度备份" title="云同步与进度备份">
           <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
@@ -1629,50 +1657,50 @@
     <section class="utility-panel" id="utilityPanel" aria-label="模式、筛选与统计">
       <nav class="bank-bar" id="bankBar" aria-label="切换题库">
         <button class="bank-pill active" data-bank="xhby" title="新华报业传媒 2024 + 2025 年度真题（含详细解析）">
-          新华报业真题 <span class="bank-weight">核心真题</span> <span class="bank-count">120</span>
+          新华报业真题 <span class="bank-count">120</span>
         </button>
         <button class="bank-pill" data-bank="camera" title="摄影基础、电视摄像、后期制作与影视多媒体技术">
-          摄影摄像与后期 <span class="bank-weight">岗位实务</span> <span class="bank-count">417</span>
+          摄影摄像与后期 <span class="bank-count">417</span>
         </button>
         <button class="bank-pill" data-bank="media" title="全媒体融合发展、新媒体文案、江苏卫视与浙江广电编导真题">
-          编导与融媒体 <span class="bank-weight">全媒热点</span> <span class="bank-count">101</span>
+          编导与融媒体 <span class="bank-count">101</span>
         </button>
         <button class="bank-pill" data-bank="news" title="广播电视综合知识、新闻业务与新闻学核心题库">
-          广电与新闻业务 <span class="bank-weight">传媒基础</span> <span class="bank-count">793</span>
+          广电与新闻业务 <span class="bank-count">793</span>
         </button>
       </nav>
 
       <div class="stats-grid" aria-label="学习统计">
-        <div class="stat-card">
-          <span class="stat-label">已刷进度</span>
+        <div class="stat-card" title="已刷进度">
+          <span class="stat-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>进度</span>
           <span class="stat-value brand tabular" id="statDone">0 / 120</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">历史正确率</span>
+        <div class="stat-card" title="历史正确率">
+          <span class="stat-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>正确</span>
           <span class="stat-value success tabular" id="statAcc">--</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">错题本</span>
+        <div class="stat-card" title="错题数">
+          <span class="stat-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>错题</span>
           <span class="stat-value danger tabular" id="statWrong">0</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">收藏题数</span>
+        <div class="stat-card" title="收藏题数">
+          <span class="stat-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>收藏</span>
           <span class="stat-value warn tabular" id="statStar">0</span>
         </div>
-        <div class="stat-card">
-          <span class="stat-label">当前连对</span>
+        <div class="stat-card" title="当前连对">
+          <span class="stat-label"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>连对</span>
           <span class="stat-value tabular" id="statStreak">0</span>
         </div>
       </div>
 
       <div class="control-panel">
         <div class="mode-tabs" role="tablist">
-          <button class="mode-tab active" data-mode="order" role="tab">顺序刷题</button>
-          <button class="mode-tab" data-mode="random" role="tab">随机刷题</button>
-          <button class="mode-tab" data-mode="study" role="tab">背题模式</button>
-          <button class="mode-tab" data-mode="exam" role="tab">模拟考试</button>
-          <button class="mode-tab" data-mode="wrong" role="tab">错题强化 <span class="badge-count tabular" id="tabWrongCount">0</span></button>
-          <button class="mode-tab" data-mode="star" role="tab">收藏夹 <span class="badge-count tabular" id="tabStarCount">0</span></button>
+          <button class="mode-tab active" data-mode="order" role="tab" title="顺序刷题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>顺序</button>
+          <button class="mode-tab" data-mode="random" role="tab" title="随机刷题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>随机</button>
+          <button class="mode-tab" data-mode="study" role="tab" title="背题模式"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>背题</button>
+          <button class="mode-tab" data-mode="exam" role="tab" title="模拟考试"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>模考</button>
+          <button class="mode-tab" data-mode="wrong" role="tab" title="错题强化"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>错题 <span class="badge-count tabular" id="tabWrongCount">0</span></button>
+          <button class="mode-tab" data-mode="star" role="tab" title="收藏夹"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>收藏 <span class="badge-count tabular" id="tabStarCount">0</span></button>
         </div>
 
         <div class="filters-row" id="filtersRow">
@@ -1726,8 +1754,13 @@
       </div>
       <div class="tabular" style="font-size:13px;color:var(--text-secondary)" id="examProgressText">已答 0 / 50 题</div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-secondary" style="height:32px;padding:0 12px;font-size:12.5px" id="btnNewExam">重新组卷</button>
-        <button class="btn btn-primary" style="height:32px;padding:0 14px;font-size:12.5px" id="btnSubmitExam">交卷判分</button>
+        <button class="btn btn-secondary btn-icon" style="width:32px;height:32px" id="btnNewExam" aria-label="重新组卷" title="重新组卷">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <button class="btn btn-primary" style="height:32px;padding:0 12px;font-size:12.5px" id="btnSubmitExam" title="交卷判分">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>交卷</span>
+        </button>
       </div>
     </div>
 
@@ -1735,7 +1768,7 @@
     <div class="workspace">
       <section class="card" id="mainCard" aria-live="polite"></section>
       <div class="desktop-kbd-hint">
-        <kbd>A</kbd>–<kbd>D</kbd> 作答 · <kbd>←</kbd> <kbd>→</kbd> 或鼠标拖动 / 双指横滑切题 · <kbd>S</kbd> 收藏
+        <kbd>A</kbd>–<kbd>D</kbd> · <kbd>←</kbd> <kbd>→</kbd> · <kbd>Enter</kbd> · <kbd>S</kbd>
       </div>
     </div>
   </main>
@@ -1751,22 +1784,31 @@
     </div>
     <div class="sheet-legend">
       <span class="legend-item"><i class="dot cur"></i>当前</span>
-      <span class="legend-item"><i class="dot ok"></i>答对</span>
-      <span class="legend-item"><i class="dot err"></i>答错</span>
+      <span class="legend-item"><i class="dot ok"></i>对</span>
+      <span class="legend-item"><i class="dot err"></i>错</span>
       <span class="legend-item"><i class="dot"></i>未做</span>
     </div>
     <div class="sheet-grid tabular" id="sheetGrid"></div>
     <div class="kbd-hint">
-      快捷键：<kbd>A</kbd>–<kbd>D</kbd> 或 <kbd>1</kbd>–<kbd>4</kbd> 选答案 · <kbd>Enter</kbd> 提交/下一题 · <kbd>←</kbd> <kbd>→</kbd> 切题 · <kbd>S</kbd> 收藏
+      <kbd>A</kbd>–<kbd>D</kbd> / <kbd>1</kbd>–<kbd>4</kbd> · <kbd>Enter</kbd> · <kbd>←</kbd> <kbd>→</kbd> · <kbd>S</kbd>
     </div>
   </aside>
 
   <!-- Mobile Sticky Bottom Bar -->
   <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="移动端快捷操作">
-    <button class="mob-btn" id="mobPrev" aria-label="上一题">‹ 上一题</button>
-    <button class="mob-btn star-pill" id="mobStar" aria-label="收藏本题" title="收藏本题">☆</button>
-    <button class="mob-btn compact tabular" id="mobSheet" aria-label="打开答题卡">0/0</button>
-    <button class="mob-btn primary" id="mobNext" aria-label="下一题">下一题 ›</button>
+    <button class="mob-btn" id="mobPrev" aria-label="上一题" title="上一题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="mob-btn star-pill" id="mobStar" aria-label="收藏本题" title="收藏本题">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </button>
+    <button class="mob-btn compact tabular" id="mobSheet" aria-label="打开答题卡" title="答题卡">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span id="mobSheetText">0/0</span>
+    </button>
+    <button class="mob-btn primary" id="mobNext" aria-label="下一题" title="下一题">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
   </nav>
 
   <!-- Exam Setup Dialog -->
@@ -2236,13 +2278,12 @@
             <div class="q-tags">
               <span class="tag tag-type-${q.t}">${typeIcons[q.t] || ""}${TYPE_NAMES[q.t]}</span>
               <span class="tag tag-sec">${SEC_NAMES[q.s]}</span>
-              <span class="q-index-text tabular">题号 #${q.id} · 第 ${idx + 1} / ${list.length} 题</span>
+              <span class="q-index-text tabular">#${q.id} · ${idx + 1}/${list.length}</span>
             </div>
-            <div style="display:flex;gap:8px;align-items:center">
-              ${isExam && exam.submitted ? `<button class="icon-btn" id="btnBackSummary" style="height:32px;padding:0 10px">查看成绩单</button>` : ""}
-              <button class="icon-btn ${isStar ? "active" : ""}" id="btnStar" style="height:32px;padding:0 10px" aria-label="收藏本题">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="${isStar ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span>${isStar ? "已收藏" : "收藏"}</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              ${isExam && exam.submitted ? `<button class="icon-btn icon-only" id="btnBackSummary" aria-label="查看成绩单" title="查看成绩单"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>` : ""}
+              <button class="icon-btn icon-only ${isStar ? "active" : ""}" id="btnStar" aria-label="${isStar ? "取消收藏" : "收藏本题"}" title="${isStar ? "已收藏 (S)" : "收藏 (S)"}">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="${isStar ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </button>
             </div>
           </div>
@@ -2254,7 +2295,7 @@
           <div class="${fbClass}">
             <div class="feedback-title">
               <span>${fbTitle}</span>
-              ${canRedo ? `<button class="btn btn-secondary" style="height:30px;padding:0 10px;font-size:12px" id="btnRedo">重做本题</button>` : ""}
+              ${canRedo ? `<button class="btn btn-secondary btn-icon-sm" id="btnRedo" aria-label="重做本题" title="重做本题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>` : ""}
             </div>
             <div class="feedback-detail">${fbDetail}</div>
             ${q.e ? `<div class="feedback-exp"><span class="feedback-exp-label">解析：</span>${escapeHtml(q.e)}</div>` : ""}
@@ -2262,12 +2303,16 @@
 
           <div class="q-footer${(showMultiSubmit || (!isExam && !isStudy && !revealed)) ? "" : " mob-empty"}">
             <div class="q-nav-group">
-              <button class="btn btn-secondary" id="btnPrev" ${idx === 0 ? "disabled" : ""}>上一题</button>
-              <button class="btn btn-secondary" id="btnNext" ${idx >= list.length - 1 ? "disabled" : ""}>下一题</button>
+              <button class="btn btn-secondary btn-icon" id="btnPrev" aria-label="上一题" title="上一题 (←)" ${idx === 0 ? "disabled" : ""}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <button class="btn btn-secondary btn-icon" id="btnNext" aria-label="下一题" title="下一题 (→)" ${idx >= list.length - 1 ? "disabled" : ""}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
             </div>
             <div class="q-nav-group">
-              ${showMultiSubmit ? `<button class="btn btn-primary" id="btnConfirmMulti">${isExam ? (multiCount > 0 ? `保存已选 ${multiCount} 项并下一题` : "保存多选并下一题") : (multiCount > 0 ? `确认提交 · 已选 ${multiCount} 项` : "确认提交 (Enter)")}</button>` : ""}
-              ${!isExam && !isStudy && !revealed ? `<button class="btn btn-secondary" id="btnPeek">直接看答案</button>` : ""}
+              ${showMultiSubmit ? `<button class="btn btn-primary" id="btnConfirmMulti" title="${isExam ? "保存并下一题" : "确认提交 (Enter)"}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${isExam ? (multiCount > 0 ? `保存 (${multiCount})` : "保存") : (multiCount > 0 ? `提交 (${multiCount})` : "提交")}</span></button>` : ""}
+              ${!isExam && !isStudy && !revealed ? `<button class="btn btn-secondary btn-icon" id="btnPeek" aria-label="直接看答案" title="直接看答案"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>` : ""}
             </div>
           </div>
         </div>
@@ -2627,7 +2672,8 @@
       const doneCount = Object.keys(curBankStore().answers).length;
       const summaryEl = $("mobileSummaryText");
       if (summaryEl) {
-        summaryEl.innerHTML = `<strong>${modeNames[mode] || "刷题"}</strong> · ${doneCount}/${QUESTIONS.length}`;
+        summaryEl.innerHTML = `<strong>${doneCount}</strong>/${QUESTIONS.length}`;
+        summaryEl.title = `${modeNames[mode] || "刷题"} · 已刷 ${doneCount}/${QUESTIONS.length}`;
       }
       const bar = $("mobileBottomBar");
       if (!bar) return;
@@ -2638,10 +2684,11 @@
       const isStar = q && curBankStore().stars.includes(q.id);
       $("mobPrev").disabled = idx <= 0;
       $("mobNext").disabled = idx >= list.length - 1;
-      $("mobSheet").textContent = `${idx + 1}/${list.length}`;
+      const mobSheetText = $("mobSheetText");
+      if (mobSheetText) mobSheetText.textContent = `${idx + 1}/${list.length}`;
       const starBtn = $("mobStar");
       starBtn.classList.toggle("starred", !!isStar);
-      starBtn.textContent = isStar ? "★" : "☆";
+      starBtn.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="${isStar ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
       starBtn.setAttribute("aria-label", isStar ? "取消收藏" : "收藏本题");
       const progFill = $("readingProgressFill");
       if (progFill) {
@@ -3612,7 +3659,7 @@
       const open = document.body.classList.toggle("panels-open");
       $("btnToggleMobilePanels").classList.toggle("active", open);
       $("btnToggleMobilePanels").setAttribute("aria-expanded", String(open));
-      $("mobileToggleLabel").textContent = open ? "收起面板" : "筛选与模式";
+      $("btnToggleMobilePanels").title = open ? "收起筛选与模式" : "筛选与模式";
     };
     $("mobPrev").onclick = () => goStep(-1, true);
     $("mobNext").onclick = () => goStep(1, true);
