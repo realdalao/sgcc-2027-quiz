@@ -2030,6 +2030,7 @@
       updateStats();
       renderQuestion();
       renderSheet();
+      updateMobileUI();
     }
 
     function handleSelect(q, key) {
@@ -2290,7 +2291,7 @@
       const doneCount = Object.keys(curBankStore().answers).length;
       const summaryEl = $("mobileSummaryText");
       if (summaryEl) {
-        summaryEl.innerHTML = `<strong>${BANKS[activeBank].shortName}</strong> · ${modeNames[mode] || "刷题"} · ${doneCount}/${QUESTIONS.length}`;
+        summaryEl.innerHTML = `<strong>${BANKS[activeBank].short || BANKS[activeBank].name}</strong> · ${modeNames[mode] || "刷题"} · ${doneCount}/${QUESTIONS.length}`;
       }
       const bar = $("mobileBottomBar");
       if (!bar) return;
@@ -2367,9 +2368,9 @@
 
     // Exam dialog
     function getExamLimits() {
-      const bankObj = BANKS.find(b => b.id === activeBank);
+      const bankObj = BANKS[activeBank];
       return {
-        bankTitle: bankObj ? bankObj.title : "当前题库",
+        bankTitle: bankObj ? bankObj.name : "当前题库",
         total: QUESTIONS.length,
         maxS: QUESTIONS.filter(q => q.t === 1).length,
         maxM: QUESTIONS.filter(q => q.t === 2).length,
