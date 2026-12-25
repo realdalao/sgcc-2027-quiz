@@ -660,20 +660,6 @@
       color: var(--text-secondary);
     }
 
-    .btn-icon {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 10px;
-    }
-
-    .btn-icon-sm {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border-radius: 8px;
-    }
-
     .stat-label {
       display: inline-flex;
       align-items: center;
@@ -942,6 +928,24 @@
       background: var(--danger);
       border-color: var(--danger);
       color: #FFFFFF;
+    }
+
+    .btn svg {
+      flex-shrink: 0;
+    }
+
+    .btn.btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+    }
+
+    .btn.btn-icon-sm {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
     }
 
     /* Quiet Desktop Hint below Card */
