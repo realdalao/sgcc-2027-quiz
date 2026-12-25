@@ -1199,46 +1199,185 @@
     }
 
     /* Sync Indicator & Cards */
+    #btnBackup { position: relative; }
     .sync-dot {
-      width: 7px;
-      height: 7px;
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: var(--text-muted);
       display: none;
-      flex-shrink: 0;
+      pointer-events: none;
     }
-    .sync-dot.connected { display: inline-block; background: var(--success); box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 24%, transparent); }
-    .sync-dot.pending { display: inline-block; background: var(--warn); box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 24%, transparent); }
-    .sync-dot.error { display: inline-block; background: var(--danger); }
+    .sync-dot.active,
+    .sync-dot.connected { display: block; background: var(--success); box-shadow: 0 0 0 2px var(--surface); }
+    .sync-dot.pending { display: block; background: var(--warn); box-shadow: 0 0 0 2px var(--surface); }
+    .sync-dot.error { display: block; background: var(--danger); box-shadow: 0 0 0 2px var(--surface); }
 
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .dialog-head .dialog-title { margin-bottom: 0; }
+
+    .sync-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sync-section,
     .sync-card {
-      margin: 14px 0 12px;
       padding: 14px 16px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border);
       background: var(--surface-2);
     }
+
+    .sync-section-head,
     .sync-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 6px;
     }
-    .sync-card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+
+    .sync-title,
+    .sync-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .sync-title svg { color: var(--text-secondary); flex-shrink: 0; }
+
     .sync-badge {
       font-size: 11.5px;
       font-weight: 600;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--surface);
-      color: var(--text-secondary);
+      color: var(--text-muted);
       border: 1px solid var(--border);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
+    .sync-badge.active,
     .sync-badge.connected { color: var(--success); border-color: var(--success-border); background: var(--success-bg); }
     .sync-badge.pending { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
-    .sync-meta { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
-    .sync-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sync-badge.error { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+
+    .sync-meta {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+
+    .sync-btn-row,
+    .sync-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    #backupDialog .sync-btn-row .btn,
+    #backupDialog .sync-inline-actions .btn {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      gap: 5px;
+    }
+
+    #backupDialog .sync-btn-row .btn-secondary,
+    #backupDialog .sync-inline-actions .btn-secondary {
+      background: var(--surface);
+    }
+    #backupDialog .sync-btn-row .btn-secondary:hover:not(:disabled),
+    #backupDialog .sync-inline-actions .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-hover);
+    }
+
+    .sync-inline-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .sync-inline-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .sync-inline-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .sync-inline-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .danger-fold {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .danger-fold > summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s ease;
+    }
+    .danger-fold > summary::-webkit-details-marker { display: none; }
+    .danger-fold > summary:hover { color: var(--text-secondary); }
+    .danger-fold > summary svg { transition: transform 0.18s ease; }
+    .danger-fold[open] > summary svg { transform: rotate(90deg); }
+    .danger-fold-body {
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .danger-fold-body span {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+    .danger-fold-body .btn {
+      height: 30px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
     .sync-section-label {
       font-size: 11.5px;
       font-weight: 600;
@@ -1839,9 +1978,6 @@
           <span class="sync-dot" id="syncDot" aria-hidden="true"></span>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
-        <button class="icon-btn icon-only" id="btnReset" aria-label="重置进度" title="重置进度">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-        </button>
         <button class="icon-btn icon-only" id="btnTheme" aria-label="切换浅色或深色主题" title="切换浅色 / 深色主题">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
@@ -1956,7 +2092,6 @@
         </div>
         <div class="mobile-panel-footer">
           <span>左右横滑卡片即可切题</span>
-          <button class="mobile-reset-link" id="btnMobileReset">重置当前题库进度</button>
         </div>
       </div>
     </section>
@@ -2058,59 +2193,105 @@
 
   <!-- Backup & Sync Dialog -->
   <dialog id="backupDialog">
-    <h3 class="dialog-title">云端同步与进度备份</h3>
-    <div class="dialog-body">
-      <div class="sync-section">
-        <div class="sync-section-head">
-          <span>GitHub 私有 Gist 云同步（手机+电脑）</span>
-          <span class="sync-badge" id="cloudBadge">未配置</span>
-        </div>
-        <div class="sync-meta" id="cloudStatusText">
-          填入仅勾选 gist 权限的 GitHub Token 即可自动创建私有进度文件，手机和电脑实时双向同步全部题库进度。
-        </div>
-        <div class="cloud-form" id="cloudForm">
-          <input class="cloud-input" id="cloudTokenInput" type="password" autocomplete="off" placeholder="GitHub Token（ghp_... 或 github_pat_...，需 gist 权限）" />
-          <input class="cloud-input" id="cloudGistInput" type="text" autocomplete="off" placeholder="Gist ID（首次使用留空，将自动创建私有 Gist）" />
-        </div>
-        <div class="sync-btn-row" id="cloudUnboundRow">
-          <button class="btn btn-primary" id="btnCloudConnect">连接并开启云同步</button>
-          <button class="btn btn-secondary" id="btnCloudImportCode">粘贴配置码一键绑定</button>
-        </div>
-        <div class="sync-btn-row" id="cloudConnectedRow" style="display:none">
-          <button class="btn btn-primary" id="btnCloudSyncNow">立即同步</button>
-          <button class="btn btn-secondary" id="btnCloudCopyCode">复制配置码给手机</button>
-          <button class="btn btn-secondary" id="btnCloudDisconnect">断开云同步</button>
-        </div>
-      </div>
-      <div class="sync-section">
-        <div class="sync-section-head">
-          <span>本地 JSON 文件自动同步（仅电脑 Chrome/Edge）</span>
-          <span class="sync-badge" id="syncBadge">未绑定</span>
-        </div>
-        <div class="sync-meta" id="syncStatusText">
-          绑定电脑里的本地 JSON 文件后，每次答题、收藏或错题变动都会自动写入该文件，不怕清理浏览器缓存。
-        </div>
-        <div class="sync-btn-row">
-          <button class="btn btn-primary" id="btnBindNewFile">新建并绑定记录文件</button>
-          <button class="btn btn-secondary" id="btnBindExistingFile">打开已有记录文件</button>
-          <button class="btn btn-primary" id="btnReauthFile" style="display:none">恢复同步授权</button>
-          <button class="btn btn-secondary" id="btnUnbindFile" style="display:none">断开绑定</button>
-        </div>
-      </div>
-      <div class="sync-divider-label">手动备份 / 恢复（所有浏览器通用）</div>
-      <div style="font-size:13px;color:var(--text-secondary)">
-        刷题记录同时保存在当前浏览器缓存中；也可随时手动导出或导入 JSON 文件用于跨设备迁移。
-      </div>
+    <div class="dialog-head">
+      <h3 class="dialog-title">同步与数据</h3>
+      <button class="icon-btn icon-only" id="btnCloseBackup" aria-label="关闭" title="关闭">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </div>
-    <div class="dialog-actions" style="justify-content:space-between">
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-secondary" id="btnExportJson">导出 JSON</button>
-        <label class="btn btn-secondary" style="cursor:pointer">
-          导入 JSON
-          <input type="file" id="fileImportJson" accept="application/json" style="display:none" />
-        </label>
+    <div class="dialog-body">
+      <div class="sync-stack">
+        <div class="sync-section">
+          <div class="sync-section-head">
+            <span class="sync-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              GitHub 云同步
+            </span>
+            <span class="sync-badge" id="cloudBadge">未配置</span>
+          </div>
+          <div class="sync-meta" id="cloudStatusText">
+            填入含 gist 权限的 Token，手机与电脑自动双向同步全部题库。
+          </div>
+          <div class="cloud-form" id="cloudForm">
+            <input class="cloud-input" id="cloudTokenInput" type="password" autocomplete="off" placeholder="GitHub Token（ghp_...，需 gist 权限）" />
+            <input class="cloud-input" id="cloudGistInput" type="text" autocomplete="off" placeholder="Gist ID（首次留空自动创建）" />
+          </div>
+          <div class="sync-btn-row" id="cloudUnboundRow">
+            <button class="btn btn-primary" id="btnCloudConnect">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              开启同步
+            </button>
+            <button class="btn btn-secondary" id="btnCloudImportCode">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              导入配置码
+            </button>
+          </div>
+          <div class="sync-btn-row" id="cloudConnectedRow" style="display:none">
+            <button class="btn btn-primary" id="btnCloudSyncNow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              立即同步
+            </button>
+            <button class="btn btn-secondary" id="btnCloudCopyCode" title="复制配置码给手机端一键绑定">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+              手机配置码
+            </button>
+            <button class="btn btn-secondary" id="btnCloudDisconnect">断开</button>
+          </div>
+        </div>
+
+        <div class="sync-section">
+          <div class="sync-section-head">
+            <span class="sync-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              本地文件自动写入
+            </span>
+            <span class="sync-badge" id="syncBadge">未绑定</span>
+          </div>
+          <div class="sync-meta" id="syncStatusText">
+            绑定本地 JSON 文件，答题变动自动写入（Chrome / Edge）。
+          </div>
+          <div class="sync-btn-row">
+            <button class="btn btn-secondary" id="btnBindNewFile">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              新建绑定
+            </button>
+            <button class="btn btn-secondary" id="btnBindExistingFile">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              打开已有
+            </button>
+            <button class="btn btn-primary" id="btnReauthFile" style="display:none">恢复授权</button>
+            <button class="btn btn-secondary" id="btnUnbindFile" style="display:none">断开</button>
+          </div>
+        </div>
+
+        <div class="sync-inline-card">
+          <div class="sync-inline-info">
+            <span class="sync-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              手动备份
+            </span>
+            <span class="sync-inline-sub">导出或导入 JSON 进度文件</span>
+          </div>
+          <div class="sync-inline-actions">
+            <button class="btn btn-secondary" id="btnExportJson">导出</button>
+            <label class="btn btn-secondary" style="cursor:pointer">
+              导入
+              <input type="file" id="fileImportJson" accept="application/json" style="display:none" />
+            </label>
+          </div>
+        </div>
       </div>
-      <button class="btn btn-secondary" id="btnCloseBackup">关闭</button>
+
+      <details class="danger-fold" id="dangerFold">
+        <summary>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          <span>重置进度</span>
+        </summary>
+        <div class="danger-fold-body">
+          <span>仅清空当前题库的答题与错题记录</span>
+          <button class="btn btn-danger" id="btnReset">重置当前题库</button>
+        </div>
+      </details>
     </div>
   </dialog>
 
@@ -3248,8 +3429,8 @@
         dot.classList.add("active");
         badge.classList.add("active");
         badge.textContent = fsState.writing ? "同步中..." : "已开启自动同步";
-        const timeNote = fsState.lastSyncAt ? `（最近同步：${formatSyncTime(fsState.lastSyncAt)}）` : "";
-        statusText.textContent = `当前绑定文件：${fileName}${timeNote}。每次答题、收藏或错题变化都会自动写入该文件。`;
+        const timeNote = fsState.lastSyncAt ? ` · 最近写入 ${formatSyncTime(fsState.lastSyncAt)}` : "";
+        statusText.textContent = `${fileName}${timeNote}`;
         btnNew.style.display = "none";
         btnOpen.style.display = "none";
         btnReauth.style.display = "none";
@@ -3278,7 +3459,7 @@
         btnUnbind.style.display = fsState.handle ? "inline-flex" : "none";
       } else {
         badge.textContent = "未绑定";
-        statusText.textContent = "绑定电脑里的本地 JSON 文件后（建议保存在当前题库文件夹），每次答题、收藏或错题变动都会自动写入该文件，不怕清理浏览器缓存。";
+        statusText.textContent = "绑定本地 JSON 文件，答题变动自动写入（Chrome / Edge）。";
         btnNew.style.display = "inline-flex";
         btnOpen.style.display = "inline-flex";
         btnReauth.style.display = "none";
@@ -3558,8 +3739,8 @@
         } else {
           badge.classList.add("active");
           badge.textContent = "已开启云同步";
-          const tNote = cloudState.lastSyncAt ? `（最近同步：${formatSyncTime(cloudState.lastSyncAt)}）` : "";
-          statusText.textContent = `已绑定私有 Gist（${cloudState.gistId.slice(0, 8)}...）${tNote}。每次答题自动同步，手机与电脑打开即拉取最新进度。`;
+          const tNote = cloudState.lastSyncAt ? ` · 最近同步 ${formatSyncTime(cloudState.lastSyncAt)}` : "";
+          statusText.textContent = `Gist ${cloudState.gistId.slice(0, 8)}…${tNote}`;
           if (dot && !dot.classList.contains("active")) dot.classList.add("active");
         }
       } else {
@@ -3567,7 +3748,7 @@
         unboundRow.style.display = "flex";
         connectedRow.style.display = "none";
         badge.textContent = "未配置";
-        statusText.textContent = "填入仅勾选 gist 权限的 GitHub Token 即可自动创建私有进度文件，手机和电脑实时双向同步全部题库进度。";
+        statusText.textContent = "填入含 gist 权限的 Token，手机与电脑自动双向同步全部题库。";
       }
     }
 
@@ -3886,7 +4067,14 @@
     }
 
     // Backup & Sync dialog events
-    $("btnBackup").onclick = () => { updateSyncUI(); $("backupDialog").showModal(); };
+    $("btnBackup").onclick = () => {
+      if ($("dangerFold")) $("dangerFold").open = false;
+      updateSyncUI();
+      $("backupDialog").showModal();
+    };
+    $("backupDialog").addEventListener("click", e => {
+      if (e.target === $("backupDialog")) $("backupDialog").close();
+    });
     $("btnCloudConnect").onclick = () => connectCloud();
     $("btnCloudImportCode").onclick = () => importCloudCode();
     $("btnCloudSyncNow").onclick = () => cloudPullAndMerge(false);
@@ -3939,8 +4127,11 @@
     };
 
     // Reset dialog
-    $("btnReset").onclick = () => $("resetDialog").showModal();
-    if ($("btnMobileReset")) $("btnMobileReset").onclick = () => $("resetDialog").showModal();
+    $("btnReset").onclick = () => {
+      if ($("dangerFold")) $("dangerFold").open = false;
+      if ($("backupDialog").open) $("backupDialog").close();
+      $("resetDialog").showModal();
+    };
     $("btnCancelReset").onclick = () => $("resetDialog").close();
     $("btnConfirmReset").onclick = () => {
       const bs = curBankStore();
