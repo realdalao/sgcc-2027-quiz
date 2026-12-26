@@ -4328,19 +4328,46 @@
       }, 135);
     }
 
-    // Desktop trackpad / horizontal wheel swipe with macOS inertia lock
+    // Desktop trackpad / horizontal wheel swipe with macOS inertia-tail lock
     let wheelAccumX = 0;
-    let wheelLockUntil = 0;
+    let wheelGestureLocked = false;
+    let wheelLockAt = 0;
+    let wheelLockDir = 0;
+    let wheelPrevAbsX = 0;
     let wheelResetTimer = null;
+    let wheelIdleTimer = null;
+
+    function armWheelUnlock() {
+      clearTimeout(wheelIdleTimer);
+      wheelIdleTimer = setTimeout(() => {
+        wheelGestureLocked = false;
+        wheelAccumX = 0;
+        wheelPrevAbsX = 0;
+      }, 140);
+    }
 
     mainCard.addEventListener("wheel", e => {
       if (!canSwipeCard()) return;
       const ax = Math.abs(e.deltaX);
       const ay = Math.abs(e.deltaY);
-      if (ax <= ay * 1.3 || ax < 3) return;
+      if (ax <= ay * 1.3 || ax < (wheelGestureLocked ? 1 : 3)) return;
 
       e.preventDefault();
       const now = Date.now();
+
+      if (wheelGestureLocked) {
+        armWheelUnlock();
+        const dir = e.deltaX > 0 ? 1 : -1;
+        const isReverseSwipe = (now - wheelLockAt > 280) && dir !== wheelLockDir && ax >= 8;
+        const isNewSpike = (now - wheelLockAt > 280) && ax >= 20 && ax > wheelPrevAbsX * 2 + 6;
+        if (!isReverseSwipe && !isNewSpike) {
+          wheelPrevAbsX = ax;
+          return;
+        }
+        wheelGestureLocked = false;
+        wheelAccumX = 0;
+      }
+
       clearTimeout(wheelResetTimer);
       wheelResetTimer = setTimeout(() => {
         if (wheelAccumX !== 0) {
@@ -4348,8 +4375,6 @@
           resetCardSwipe(mainCard.querySelector(".question-card"), true);
         }
       }, 160);
-
-      if (now < wheelLockUntil) return;
 
       wheelAccumX += e.deltaX;
       const card = mainCard.querySelector(".question-card");
@@ -4365,9 +4390,13 @@
         card.style.opacity = atEdge ? "1" : String(Math.max(0.68, 1 - Math.abs(damped) / 300));
       }
 
-      if (Math.abs(wheelAccumX) >= 65) {
+      if (Math.abs(wheelAccumX) >= 72) {
         wheelAccumX = 0;
-        wheelLockUntil = now + 480;
+        wheelGestureLocked = true;
+        wheelLockAt = now;
+        wheelLockDir = delta;
+        wheelPrevAbsX = ax;
+        armWheelUnlock();
         if (atEdge) {
           resetCardSwipe(card, true);
         } else {
