@@ -2338,6 +2338,7 @@
       stars: [],
       streak: 0,
       lastQid: 1,
+      lastFilters: { type: "0", sec: "0", status: "all" },
       resetAt: 0,
       starOps: {}
     });
@@ -2348,6 +2349,7 @@
       stars: [],
       streak: 0,
       lastQid: 1,
+      lastFilters: { type: "0", sec: "0", status: "all" },
       resetAt: 0,
       starOps: {},
       theme: "",
@@ -2370,10 +2372,12 @@
       });
       s.lastUnitBank[unitOfBank(s.activeBank)] = s.activeBank;
       if (!SAVABLE_MODES.includes(s.lastMode)) s.lastMode = "order";
+      s.lastFilters = Object.assign({ type: "0", sec: "0", status: "all" }, s.lastFilters || {});
       if (!s.banks || typeof s.banks !== "object") s.banks = {};
       BANK_KEYS.forEach(k => {
         if (k !== "xhby") {
           s.banks[k] = Object.assign(defaultBankProgress(), s.banks[k] || {});
+          s.banks[k].lastFilters = Object.assign({ type: "0", sec: "0", status: "all" }, s.banks[k].lastFilters || {});
         }
       });
       return s;
@@ -2514,11 +2518,12 @@
 
       list = mode === "random" ? shuffle(pool) : pool;
 
-      if (preserveQid) {
+      if (typeof preserveQid === "number" && preserveQid > 0) {
         const found = list.findIndex(q => q.id === preserveQid);
         idx = found >= 0 ? found : 0;
-      } else if (mode === "order" && !fType && !fSec && fStatus === "all" && !kw) {
-        const found = list.findIndex(q => q.id === curBankStore().lastQid);
+      } else if (!kw) {
+        const savedQid = Number(curBankStore().lastQid) || 0;
+        const found = savedQid ? list.findIndex(q => q.id === savedQid) : -1;
         idx = found >= 0 ? found : 0;
       } else {
         idx = 0;
@@ -2596,7 +2601,7 @@
       }
 
       const q = list[idx];
-      if (mode === "order") {
+      if (mode !== "exam" && curBankStore().lastQid !== q.id) {
         curBankStore().lastQid = q.id;
         saveStore();
       }
@@ -3166,7 +3171,10 @@
       } else {
         statusEl.disabled = false;
         statusEl.title = "";
-        if (prevMode === "random") statusEl.value = "all";
+        if (prevMode === "random") {
+          const sf = curBankStore().lastFilters;
+          statusEl.value = (sf && ["all", "todo", "done", "wrong"].includes(sf.status)) ? sf.status : "all";
+        }
       }
       sessionRevealed.clear();
       updateModeUI();
@@ -3221,6 +3229,13 @@
 
     ["filterType", "filterSec", "filterStatus"].forEach(id => {
       $(id).addEventListener("change", () => {
+        const bs = curBankStore();
+        bs.lastFilters = {
+          type: $("filterType").value,
+          sec: $("filterSec").value,
+          status: mode === "random" ? ((bs.lastFilters && bs.lastFilters.status) || "all") : $("filterStatus").value
+        };
+        saveStore();
         buildList();
         renderAll();
       });
@@ -3813,6 +3828,7 @@
         stars: Array.from(starSet),
         streak: Number(primary.streak) || 0,
         lastQid: Number(primary.lastQid) || 1,
+        lastFilters: Object.assign({ type: "0", sec: "0", status: "all" }, primary.lastFilters || {}),
         resetAt,
         starOps: mergedStarOps
       };
@@ -3829,6 +3845,7 @@
       res.stars = m0.stars;
       res.streak = m0.streak;
       res.lastQid = m0.lastQid;
+      res.lastFilters = m0.lastFilters;
       res.resetAt = m0.resetAt;
       res.starOps = m0.starOps;
       BANK_KEYS.forEach(k => {
@@ -3924,7 +3941,8 @@
             } else if (mode === "random") {
               renderAll();
             } else {
-              buildList(true);
+              const keepQid = (list[idx] && list[idx].id) || curBankStore().lastQid;
+              buildList(keepQid);
               renderAll();
             }
           }
@@ -4147,6 +4165,7 @@
       bs.stars = keepStars;
       bs.streak = 0;
       bs.lastQid = 1;
+      bs.lastFilters = { type: "0", sec: "0", status: "all" };
       bs.resetAt = now;
       sessionRevealed.clear();
       subjPeeked.clear();
@@ -4490,9 +4509,13 @@
         `<option value="0">全部模块 (${secEntries.length})</option>` +
         secEntries.map(([sid, sname]) => `<option value="${sid}">${escapeHtml(sname)} (${secCounts[sid] || 0})</option>`).join("");
 
-      $("filterType").value = "0";
-      $("filterSec").value = "0";
-      $("filterStatus").value = mode === "random" ? "todo" : "all";
+      const savedF = curBankStore().lastFilters || { type: "0", sec: "0", status: "all" };
+      const validType = Array.from($("filterType").options).some(o => o.value === String(savedF.type)) ? String(savedF.type) : "0";
+      const validSec = Array.from($("filterSec").options).some(o => o.value === String(savedF.sec)) ? String(savedF.sec) : "0";
+      const validStatus = ["all", "todo", "done", "wrong"].includes(savedF.status) ? savedF.status : "all";
+      $("filterType").value = validType;
+      $("filterSec").value = validSec;
+      $("filterStatus").value = mode === "random" ? "todo" : validStatus;
       $("filterStatus").disabled = mode === "random";
       $("filterStatus").title = mode === "random" ? "随机刷题固定仅看未做" : "";
       $("searchInput").value = "";
