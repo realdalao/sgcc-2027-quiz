@@ -1932,6 +1932,42 @@
       }
     }
 
+    /* Carousel Page-View Card Track */
+    .carousel-viewport {
+      overflow: hidden;
+      margin: -16px -20px -28px;
+      padding: 16px 20px 28px;
+      touch-action: pan-y;
+    }
+
+    .carousel-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      will-change: transform;
+    }
+
+    .carousel-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .carousel-slide:not(.is-active) {
+      pointer-events: none;
+      user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .carousel-viewport {
+        margin: -10px -12px -22px;
+        padding: 10px 12px 22px;
+      }
+      .carousel-track {
+        gap: 14px;
+      }
+    }
+
     @media (display-mode: standalone) {
       .topbar { padding-top: env(safe-area-inset-top); }
       .sidebar { padding-top: calc(16px + env(safe-area-inset-top)); }
@@ -2610,199 +2646,221 @@
         saveStore();
       }
 
-      const isStar = curBankStore().stars.includes(q.id);
       const isExam = mode === "exam";
       const isStudy = mode === "study";
 
-      let revealed = false;
-      let userPick = "";
+      function buildQuestionCardHtml(item, itemIdx, isActive) {
+        const idAttr = (name) => isActive ? ` id="${name}"` : "";
+        const isStar = curBankStore().stars.includes(item.id);
 
-      if (isStudy) {
-        revealed = true;
-      } else if (isExam) {
-        userPick = exam.picks[q.id] || "";
-        revealed = exam.submitted;
-        if (!revealed && q.t === 2 && draftMulti.size === 0 && userPick) {
-          userPick.split("").forEach(c => draftMulti.add(c));
-        }
-      } else {
-        const rec = curBankStore().answers[q.id];
-        if (rec && (mode !== "wrong" || sessionRevealed.has(q.id))) {
+        let revealed = false;
+        let userPick = "";
+
+        if (isStudy) {
           revealed = true;
-          userPick = rec.selected;
-        }
-      }
-
-      const isSubj = q.t === 4;
-      const subjRec = isSubj ? curBankStore().answers[q.id] : null;
-      const subjShown = isSubj && (isStudy || revealed || subjPeeked.has(q.id));
-
-      const materialHtml = q.m ? `
-        <div class="q-material">
-          <div class="q-material-head">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            <span>${isSubj ? "背景材料" : "给定资料"}</span>
-          </div>
-          <div class="q-material-body">${escapeHtml(q.m)}</div>
-        </div>
-      ` : "";
-
-      const optionsHtml = isSubj ? "" : (q.o || []).map((optText, i) => {
-        const key = LETTERS[i];
-        let cls = "option-btn";
-        let badge = "";
-
-        if (revealed) {
-          const isRight = q.a.includes(key);
-          const isPicked = userPick.includes(key);
-          if (isStudy) {
-            if (isRight) { cls += " correct"; badge = "正确答案"; }
-          } else if (isRight && isPicked) {
-            cls += " correct"; badge = "选对";
-          } else if (!isRight && isPicked) {
-            cls += " wrong"; badge = "错选";
-          } else if (isRight && !isPicked) {
-            const isMultiMissed = q.t === 2 && userPick;
-            cls += isMultiMissed ? " missed" : " correct";
-            badge = isMultiMissed ? "漏选" : "正确答案";
+        } else if (isExam) {
+          userPick = exam.picks[item.id] || "";
+          revealed = exam.submitted;
+          if (isActive && !revealed && item.t === 2 && draftMulti.size === 0 && userPick) {
+            userPick.split("").forEach(c => draftMulti.add(c));
           }
         } else {
-          const active = q.t === 2 ? draftMulti.has(key) : userPick === key;
-          if (active) cls += " selected";
+          const rec = curBankStore().answers[item.id];
+          if (rec && (mode !== "wrong" || sessionRevealed.has(item.id))) {
+            revealed = true;
+            userPick = rec.selected;
+          }
         }
+
+        const isSubj = item.t === 4;
+        const subjRec = isSubj ? curBankStore().answers[item.id] : null;
+        const subjShown = isSubj && (isStudy || revealed || subjPeeked.has(item.id));
+
+        const materialHtml = item.m ? `
+          <div class="q-material">
+            <div class="q-material-head">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+              <span>${isSubj ? "背景材料" : "给定资料"}</span>
+            </div>
+            <div class="q-material-body">${escapeHtml(item.m)}</div>
+          </div>
+        ` : "";
+
+        const optionsHtml = isSubj ? "" : (item.o || []).map((optText, i) => {
+          const key = LETTERS[i];
+          let cls = "option-btn";
+          let badge = "";
+
+          if (revealed) {
+            const isRight = item.a.includes(key);
+            const isPicked = userPick.includes(key);
+            if (isStudy) {
+              if (isRight) { cls += " correct"; badge = "正确答案"; }
+            } else if (isRight && isPicked) {
+              cls += " correct"; badge = "选对";
+            } else if (!isRight && isPicked) {
+              cls += " wrong"; badge = "错选";
+            } else if (isRight && !isPicked) {
+              const isMultiMissed = item.t === 2 && userPick;
+              cls += isMultiMissed ? " missed" : " correct";
+              badge = isMultiMissed ? "漏选" : "正确答案";
+            }
+          } else {
+            const active = item.t === 2 ? (isActive ? draftMulti.has(key) : userPick.includes(key)) : userPick === key;
+            if (active) cls += " selected";
+          }
+
+          return `
+            <button class="${cls}" data-key="${key}" ${revealed ? "disabled" : ""}>
+              <span class="option-key">${key}</span>
+              <span class="option-text">${escapeHtml(optText)}</span>
+              ${badge ? `<span class="option-badge">${badge}</span>` : ""}
+            </button>
+          `;
+        }).join("");
+
+        const subjEvalClass = !isStudy && revealed && subjRec ? (subjRec.ok ? " eval-ok" : " eval-err") : "";
+        const subjLabelText = isStudy
+          ? "参考答案 / 背诵要点"
+          : (revealed && subjRec ? (subjRec.ok ? "已掌握 · 参考答案" : "需复习（已入错题本）· 参考答案") : "参考答案 / 范文");
+
+        const subjHtml = isSubj ? `
+          <div class="subj-panel">
+            ${!subjShown ? `
+              <button class="btn btn-primary subj-reveal-btn"${idAttr("btnRevealSubj")} title="展开参考答案 (Enter)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>展开参考答案</span>
+              </button>
+            ` : `
+              <div class="subj-answer-card${subjEvalClass}">
+                <div class="subj-answer-head">
+                  <span class="subj-answer-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span>${subjLabelText}</span>
+                  </span>
+                  ${(!isStudy && revealed) ? `<button class="btn btn-secondary btn-icon-sm"${idAttr("btnRedo")} aria-label="重置本题" title="重置自评"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>` : ""}
+                </div>
+                <div class="subj-answer-body">${escapeHtml(item.a)}</div>
+                ${item.e ? `<div class="feedback-exp" style="margin-top:12px"><span class="feedback-exp-label">解析：</span>${escapeHtml(item.e)}</div>` : ""}
+              </div>
+              ${!isStudy ? `
+                <div class="subj-eval-bar">
+                  <button class="subj-eval-btn ok${revealed && subjRec && subjRec.ok ? " chosen" : ""}"${idAttr("btnSubjOk")}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>已掌握</span>
+                  </button>
+                  <button class="subj-eval-btn err${revealed && subjRec && !subjRec.ok ? " chosen" : ""}"${idAttr("btnSubjErr")}>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>需复习</span>
+                  </button>
+                </div>
+              ` : ""}
+            `}
+          </div>
+        ` : "";
+
+        let fbClass = "feedback-box";
+        let fbTitle = "";
+        let fbDetail = "";
+        if (!isSubj && revealed) {
+          if (isStudy) {
+            fbClass += " visible info";
+            fbTitle = `标准答案：${formatAns(item.a)}`;
+            fbDetail = `考点归属：${SEC_NAMES[item.s]} · ${TYPE_NAMES[item.t]}（原题库第 ${item.id} 题）`;
+          } else {
+            const isOk = userPick === item.a;
+            fbClass += isOk ? " visible ok" : " visible err";
+            fbTitle = isOk
+              ? `回答正确！标准答案：${formatAns(item.a)}`
+              : `回答错误 · 你的选择：${userPick ? formatAns(userPick) : "未作答"} · 标准答案：${formatAns(item.a)}`;
+            fbDetail = isOk
+              ? `考点归属：${SEC_NAMES[item.s]} · 已掌握`
+              : `考点归属：${SEC_NAMES[item.s]} · 已自动收录至错题本`;
+          }
+        }
+
+        const showMultiSubmit = item.t === 2 && !revealed;
+        const canRedo = !isSubj && !isExam && !isStudy && revealed;
+        const showPeekBtn = !isSubj && !isExam && !isStudy && !revealed;
+        const typeIcons = {
+          1: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`,
+          2: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><polyline points="5.2 8.2 7.2 10.2 11 6"/></svg>`,
+          3: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 8.5 5.2 11 9 5.5"/><line x1="10.5" y1="5.5" x2="14" y2="11"/><line x1="14" y1="5.5" x2="10.5" y2="11"/></svg>`,
+          4: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.2l2.6 2.6-7.6 7.6-3.4.8.8-3.4 7.6-7.6z"/></svg>`
+        };
+        const multiCount = isActive ? draftMulti.size : userPick.length;
 
         return `
-          <button class="${cls}" data-key="${key}" ${revealed ? "disabled" : ""}>
-            <span class="option-key">${key}</span>
-            <span class="option-text">${escapeHtml(optText)}</span>
-            ${badge ? `<span class="option-badge">${badge}</span>` : ""}
-          </button>
-        `;
-      }).join("");
-
-      const subjEvalClass = !isStudy && revealed && subjRec ? (subjRec.ok ? " eval-ok" : " eval-err") : "";
-      const subjLabelText = isStudy
-        ? "参考答案 / 背诵要点"
-        : (revealed && subjRec ? (subjRec.ok ? "已掌握 · 参考答案" : "需复习（已入错题本）· 参考答案") : "参考答案 / 范文");
-
-      const subjHtml = isSubj ? `
-        <div class="subj-panel">
-          ${!subjShown ? `
-            <button class="btn btn-primary subj-reveal-btn" id="btnRevealSubj" title="展开参考答案 (Enter)">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>展开参考答案</span>
-            </button>
-          ` : `
-            <div class="subj-answer-card${subjEvalClass}">
-              <div class="subj-answer-head">
-                <span class="subj-answer-label">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                  <span>${subjLabelText}</span>
-                </span>
-                ${(!isStudy && revealed) ? `<button class="btn btn-secondary btn-icon-sm" id="btnRedo" aria-label="重置本题" title="重置自评"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>` : ""}
+          <div class="question-card${item.t === 2 ? " is-multi" : ""}">
+            <div class="q-header">
+              <div class="q-tags">
+                <span class="tag tag-type-${item.t}">${typeIcons[item.t] || ""}${TYPE_NAMES[item.t]}</span>
+                <span class="tag tag-sec">${SEC_NAMES[item.s]}</span>
+                <span class="q-index-text tabular">#${item.id} · ${itemIdx + 1}/${list.length}</span>
               </div>
-              <div class="subj-answer-body">${escapeHtml(q.a)}</div>
-              ${q.e ? `<div class="feedback-exp" style="margin-top:12px"><span class="feedback-exp-label">解析：</span>${escapeHtml(q.e)}</div>` : ""}
+              <div style="display:flex;gap:6px;align-items:center">
+                ${isExam && exam.submitted ? `<button class="icon-btn icon-only"${idAttr("btnBackSummary")} aria-label="查看成绩单" title="查看成绩单"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>` : ""}
+                <button class="icon-btn icon-only ${isStar ? "active" : ""}"${idAttr("btnStar")} aria-label="${isStar ? "取消收藏" : "收藏本题"}" title="${isStar ? "已收藏 (S)" : "收藏 (S)"}">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="${isStar ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+              </div>
             </div>
-            ${!isStudy ? `
-              <div class="subj-eval-bar">
-                <button class="subj-eval-btn ok${revealed && subjRec && subjRec.ok ? " chosen" : ""}" id="btnSubjOk">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                  <span>已掌握</span>
+
+            ${materialHtml}
+
+            <h2 class="q-stem">${escapeHtml(item.q)}</h2>
+
+            ${isSubj ? subjHtml : `<div class="options-list"${idAttr("optionsList")}>${optionsHtml}</div>`}
+
+            ${!isSubj ? `
+            <div class="${fbClass}">
+              <div class="feedback-title">
+                <span>${fbTitle}</span>
+                ${canRedo ? `<button class="btn btn-secondary btn-icon-sm"${idAttr("btnRedo")} aria-label="重做本题" title="重做本题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>` : ""}
+              </div>
+              <div class="feedback-detail">${fbDetail}</div>
+              ${item.e ? `<div class="feedback-exp"><span class="feedback-exp-label">解析：</span>${escapeHtml(item.e)}</div>` : ""}
+            </div>
+            ` : ""}
+
+            <div class="q-footer${(showMultiSubmit || showPeekBtn) ? "" : " mob-empty"}">
+              <div class="q-nav-group">
+                <button class="btn btn-secondary btn-icon"${idAttr("btnPrev")} aria-label="上一题" title="上一题 (←)" ${itemIdx === 0 ? "disabled" : ""}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
                 </button>
-                <button class="subj-eval-btn err${revealed && subjRec && !subjRec.ok ? " chosen" : ""}" id="btnSubjErr">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                  <span>需复习</span>
+                <button class="btn btn-secondary btn-icon"${idAttr("btnNext")} aria-label="下一题" title="下一题 (→)" ${itemIdx >= list.length - 1 ? "disabled" : ""}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
               </div>
-            ` : ""}
-          `}
-        </div>
-      ` : "";
-
-      let fbClass = "feedback-box";
-      let fbTitle = "";
-      let fbDetail = "";
-      if (!isSubj && revealed) {
-        if (isStudy) {
-          fbClass += " visible info";
-          fbTitle = `标准答案：${formatAns(q.a)}`;
-          fbDetail = `考点归属：${SEC_NAMES[q.s]} · ${TYPE_NAMES[q.t]}（原题库第 ${q.id} 题）`;
-        } else {
-          const isOk = userPick === q.a;
-          fbClass += isOk ? " visible ok" : " visible err";
-          fbTitle = isOk
-            ? `回答正确！标准答案：${formatAns(q.a)}`
-            : `回答错误 · 你的选择：${userPick ? formatAns(userPick) : "未作答"} · 标准答案：${formatAns(q.a)}`;
-          fbDetail = isOk
-            ? `考点归属：${SEC_NAMES[q.s]} · 已掌握`
-            : `考点归属：${SEC_NAMES[q.s]} · 已自动收录至错题本`;
-        }
+              <div class="q-nav-group">
+                ${showMultiSubmit ? `<button class="btn btn-primary"${idAttr("btnConfirmMulti")} title="${isExam ? "保存并下一题" : "确认提交 (Enter)"}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${isExam ? (multiCount > 0 ? `保存 (${multiCount})` : "保存") : (multiCount > 0 ? `提交 (${multiCount})` : "提交")}</span></button>` : ""}
+                ${showPeekBtn ? `<button class="btn btn-secondary btn-icon"${idAttr("btnPeek")} aria-label="直接看答案" title="直接看答案"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>` : ""}
+              </div>
+            </div>
+          </div>
+        `;
       }
 
-      const showMultiSubmit = q.t === 2 && !revealed;
-      const canRedo = !isSubj && !isExam && !isStudy && revealed;
-      const showPeekBtn = !isSubj && !isExam && !isStudy && !revealed;
-      const typeIcons = {
-        1: `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="2" fill="currentColor" stroke="none"/></svg>`,
-        2: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2.5"/><polyline points="5.2 8.2 7.2 10.2 11 6"/></svg>`,
-        3: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="2.5 8.5 5.2 11 9 5.5"/><line x1="10.5" y1="5.5" x2="14" y2="11"/><line x1="14" y1="5.5" x2="10.5" y2="11"/></svg>`,
-        4: `<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.2l2.6 2.6-7.6 7.6-3.4.8.8-3.4 7.6-7.6z"/></svg>`
-      };
-      const multiCount = draftMulti.size;
+      const prevSlideHtml = idx > 0
+        ? `<div class="carousel-slide" data-slot="prev" aria-hidden="true">${buildQuestionCardHtml(list[idx - 1], idx - 1, false)}</div>`
+        : "";
+      const currSlideHtml = `<div class="carousel-slide is-active" data-slot="curr">${buildQuestionCardHtml(q, idx, true)}</div>`;
+      const nextSlideHtml = idx < list.length - 1
+        ? `<div class="carousel-slide" data-slot="next" aria-hidden="true">${buildQuestionCardHtml(list[idx + 1], idx + 1, false)}</div>`
+        : "";
 
       mainCard.innerHTML = `
-        <div class="question-card${q.t === 2 ? " is-multi" : ""}">
-          <div class="q-header">
-            <div class="q-tags">
-              <span class="tag tag-type-${q.t}">${typeIcons[q.t] || ""}${TYPE_NAMES[q.t]}</span>
-              <span class="tag tag-sec">${SEC_NAMES[q.s]}</span>
-              <span class="q-index-text tabular">#${q.id} · ${idx + 1}/${list.length}</span>
-            </div>
-            <div style="display:flex;gap:6px;align-items:center">
-              ${isExam && exam.submitted ? `<button class="icon-btn icon-only" id="btnBackSummary" aria-label="查看成绩单" title="查看成绩单"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>` : ""}
-              <button class="icon-btn icon-only ${isStar ? "active" : ""}" id="btnStar" aria-label="${isStar ? "取消收藏" : "收藏本题"}" title="${isStar ? "已收藏 (S)" : "收藏 (S)"}">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="${isStar ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              </button>
-            </div>
-          </div>
-
-          ${materialHtml}
-
-          <h2 class="q-stem">${escapeHtml(q.q)}</h2>
-
-          ${isSubj ? subjHtml : `<div class="options-list" id="optionsList">${optionsHtml}</div>`}
-
-          ${!isSubj ? `
-          <div class="${fbClass}">
-            <div class="feedback-title">
-              <span>${fbTitle}</span>
-              ${canRedo ? `<button class="btn btn-secondary btn-icon-sm" id="btnRedo" aria-label="重做本题" title="重做本题"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></button>` : ""}
-            </div>
-            <div class="feedback-detail">${fbDetail}</div>
-            ${q.e ? `<div class="feedback-exp"><span class="feedback-exp-label">解析：</span>${escapeHtml(q.e)}</div>` : ""}
-          </div>
-          ` : ""}
-
-          <div class="q-footer${(showMultiSubmit || showPeekBtn) ? "" : " mob-empty"}">
-            <div class="q-nav-group">
-              <button class="btn btn-secondary btn-icon" id="btnPrev" aria-label="上一题" title="上一题 (←)" ${idx === 0 ? "disabled" : ""}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-              </button>
-              <button class="btn btn-secondary btn-icon" id="btnNext" aria-label="下一题" title="下一题 (→)" ${idx >= list.length - 1 ? "disabled" : ""}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-              </button>
-            </div>
-            <div class="q-nav-group">
-              ${showMultiSubmit ? `<button class="btn btn-primary" id="btnConfirmMulti" title="${isExam ? "保存并下一题" : "确认提交 (Enter)"}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>${isExam ? (multiCount > 0 ? `保存 (${multiCount})` : "保存") : (multiCount > 0 ? `提交 (${multiCount})` : "提交")}</span></button>` : ""}
-              ${showPeekBtn ? `<button class="btn btn-secondary btn-icon" id="btnPeek" aria-label="直接看答案" title="直接看答案"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>` : ""}
-            </div>
+        <div class="carousel-viewport" id="carouselViewport">
+          <div class="carousel-track" id="carouselTrack">
+            ${prevSlideHtml}${currSlideHtml}${nextSlideHtml}
           </div>
         </div>
       `;
+      positionCarouselTrack(0, false);
 
-      // Bind events
-      mainCard.querySelectorAll(".option-btn").forEach(btn => {
+      // Bind events only on active slide
+      const activeSlide = mainCard.querySelector('.carousel-slide[data-slot="curr"]');
+      activeSlide.querySelectorAll(".option-btn").forEach(btn => {
         btn.addEventListener("click", () => handleSelect(q, btn.dataset.key));
       });
       if ($("btnRevealSubj")) {
@@ -2987,37 +3045,92 @@
 
     const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function animateCardEnter(delta) {
-      if (prefersReducedMotion()) return;
-      const card = mainCard.querySelector(".question-card");
-      if (!card) return;
-      const startX = delta > 0 ? 44 : -44;
-      card.style.transition = "none";
-      card.style.transform = `translate3d(${startX}px, 0, 0)`;
-      card.style.opacity = "0";
-      card.getBoundingClientRect();
-      requestAnimationFrame(() => {
-        card.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease";
-        card.style.transform = "translate3d(0, 0, 0)";
-        card.style.opacity = "1";
-        setTimeout(() => {
-          if (card.isConnected) {
-            card.style.transition = "";
-            card.style.transform = "";
-            card.style.opacity = "";
-          }
-        }, 240);
-      });
+    let carouselAnimTimer = null;
+    let carouselPendingDelta = 0;
+
+    function getCarouselMetrics() {
+      const vp = $("carouselViewport");
+      const track = $("carouselTrack");
+      if (!vp || !track) return null;
+      const activeSlide = track.querySelector('.carousel-slide[data-slot="curr"]');
+      const slideW = activeSlide ? activeSlide.getBoundingClientRect().width : vp.clientWidth;
+      const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 20;
+      const hasPrev = !!track.querySelector('.carousel-slide[data-slot="prev"]');
+      const stepPx = slideW + gap;
+      const baseX = hasPrev ? -stepPx : 0;
+      return { vp, track, slideW, stepPx, baseX };
+    }
+
+    function positionCarouselTrack(offsetPx = 0, animate = false, durationMs = 250) {
+      const m = getCarouselMetrics();
+      if (!m) return;
+      m.track.style.transition = animate && !prefersReducedMotion()
+        ? `transform ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`
+        : "none";
+      m.track.style.transform = `translate3d(${m.baseX + offsetPx}px, 0, 0)`;
+    }
+
+    function commitCarouselPending() {
+      if (!carouselAnimTimer) return;
+      clearTimeout(carouselAnimTimer);
+      carouselAnimTimer = null;
+      const d = carouselPendingDelta;
+      carouselPendingDelta = 0;
+      const next = idx + d;
+      if (next >= 0 && next < list.length) {
+        idx = next;
+        draftMulti.clear();
+        renderAll();
+      }
+    }
+
+    function slideCarouselBy(delta) {
+      const next = idx + delta;
+      if (next < 0 || next >= list.length) return;
+      if (carouselAnimTimer) commitCarouselPending();
+      if (idx + delta < 0 || idx + delta >= list.length) return;
+      const m = getCarouselMetrics();
+      if (prefersReducedMotion() || !m) {
+        idx += delta;
+        draftMulti.clear();
+        renderAll();
+        return;
+      }
+      carouselPendingDelta = delta;
+      positionCarouselTrack(-delta * m.stepPx, true, 260);
+      carouselAnimTimer = setTimeout(() => {
+        carouselAnimTimer = null;
+        const d = carouselPendingDelta;
+        carouselPendingDelta = 0;
+        const target = idx + d;
+        if (target >= 0 && target < list.length) {
+          idx = target;
+          draftMulti.clear();
+          renderAll();
+        }
+      }, 265);
     }
 
     function goStep(delta, animate = false) {
+      if (animate) {
+        slideCarouselBy(delta);
+        return;
+      }
+      if (carouselAnimTimer) {
+        clearTimeout(carouselAnimTimer);
+        carouselAnimTimer = null;
+        carouselPendingDelta = 0;
+      }
       const next = idx + delta;
       if (next < 0 || next >= list.length) return;
       idx = next;
       draftMulti.clear();
       renderAll();
-      if (animate) animateCardEnter(delta);
     }
+
+    window.addEventListener("resize", () => {
+      if (!carouselAnimTimer) positionCarouselTrack(0, false);
+    });
 
     // Exam logic
     function startExam(nSingle, nMulti, nJudge, mins) {
@@ -4202,7 +4315,7 @@
         const map = { "1": "A", "2": "B", "3": "C", "4": "D", "5": "E", "a": "A", "b": "B", "c": "C", "d": "D", "e": "E" };
         const letter = map[k];
         if (letter) {
-          const btn = mainCard.querySelector(`.option-btn[data-key="${letter}"]:not(:disabled)`);
+          const btn = mainCard.querySelector(`.carousel-slide[data-slot="curr"] .option-btn[data-key="${letter}"]:not(:disabled)`);
           if (btn) { e.preventDefault(); btn.click(); }
         }
       }
@@ -4235,32 +4348,13 @@
         !(mode === "exam" && exam.submitted && exam.showSummary);
     }
 
-    function resetCardSwipe(card, animateBack = true) {
-      if (!card) return;
-      if (animateBack && !prefersReducedMotion()) {
-        card.style.transition = "transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease";
-        card.style.transform = "translate3d(0, 0, 0)";
-        card.style.opacity = "1";
-        setTimeout(() => {
-          if (card.isConnected) {
-            card.style.transition = "";
-            card.style.transform = "";
-            card.style.opacity = "";
-          }
-        }, 230);
-      } else {
-        card.style.transition = "";
-        card.style.transform = "";
-        card.style.opacity = "";
-      }
+    function resetCardSwipe(animateBack = true) {
+      positionCarouselTrack(0, animateBack, 230);
     }
 
     mainCard.addEventListener("touchstart", e => {
       if (e.touches.length !== 1 || !canSwipeCard()) return;
-      if (swipeAnimTimer) {
-        clearTimeout(swipeAnimTimer);
-        swipeAnimTimer = null;
-      }
+      if (carouselAnimTimer) commitCarouselPending();
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
@@ -4273,26 +4367,23 @@
       const dx = e.touches[0].clientX - touchStartX;
       const dy = e.touches[0].clientY - touchStartY;
       if (!swipeAxis) {
-        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-        swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.25 ? "x" : "y";
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        swipeAxis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
       }
       if (swipeAxis !== "x") return;
       swipeDx = dx;
       if (prefersReducedMotion()) return;
-      const card = mainCard.querySelector(".question-card");
-      if (!card) return;
+      const m = getCarouselMetrics();
+      if (!m) return;
       const atEdge = (dx > 0 && idx <= 0) || (dx < 0 && idx >= list.length - 1);
-      const damped = atEdge ? dx * 0.24 : Math.max(-140, Math.min(140, dx * 0.82));
-      card.style.transition = "none";
-      card.style.transform = `translate3d(${damped}px, 0, 0)`;
-      card.style.opacity = atEdge ? "1" : String(Math.max(0.58, 1 - Math.abs(damped) / 360));
+      const offset = atEdge ? dx * 0.25 : Math.max(-m.stepPx, Math.min(m.stepPx, dx));
+      positionCarouselTrack(offset, false);
     }, { passive: true });
 
     mainCard.addEventListener("touchcancel", () => {
-      const card = mainCard.querySelector(".question-card");
       swipeAxis = null;
       swipeDx = 0;
-      resetCardSwipe(card, true);
+      resetCardSwipe(true);
     }, { passive: true });
 
     mainCard.addEventListener("touchend", e => {
@@ -4303,34 +4394,16 @@
       const dt = Date.now() - touchStartTime;
       const delta = dx < 0 ? 1 : -1;
       const atEdge = (delta < 0 && idx <= 0) || (delta > 0 && idx >= list.length - 1);
-      const card = mainCard.querySelector(".question-card");
-      const shouldCommit = !atEdge && (Math.abs(dx) >= 56 || (dt < 260 && Math.abs(dx) >= 34));
+      const m = getCarouselMetrics();
+      const threshold = m ? Math.min(84, m.slideW * 0.22) : 64;
+      const shouldCommit = !atEdge && (Math.abs(dx) >= threshold || (dt < 260 && Math.abs(dx) >= 32));
 
       if (!shouldCommit) {
-        resetCardSwipe(card, true);
+        resetCardSwipe(true);
         return;
       }
-
-      slideOutAndStep(delta, card);
+      slideCarouselBy(delta);
     }, { passive: true });
-
-    function slideOutAndStep(delta, card) {
-      if (prefersReducedMotion() || !card) {
-        goStep(delta, false);
-        return;
-      }
-      if (swipeAnimTimer) {
-        clearTimeout(swipeAnimTimer);
-        swipeAnimTimer = null;
-      }
-      card.style.transition = "transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 130ms ease";
-      card.style.transform = `translate3d(${delta > 0 ? "-76px" : "76px"}, 0, 0)`;
-      card.style.opacity = "0";
-      swipeAnimTimer = setTimeout(() => {
-        swipeAnimTimer = null;
-        goStep(delta, true);
-      }, 135);
-    }
 
     // Desktop trackpad / horizontal wheel swipe with macOS inertia-tail lock
     let wheelAccumX = 0;
@@ -4376,22 +4449,21 @@
       wheelResetTimer = setTimeout(() => {
         if (wheelAccumX !== 0) {
           wheelAccumX = 0;
-          resetCardSwipe(mainCard.querySelector(".question-card"), true);
+          resetCardSwipe(true);
         }
       }, 160);
 
       wheelAccumX += e.deltaX;
-      const card = mainCard.querySelector(".question-card");
       const delta = wheelAccumX > 0 ? 1 : -1;
       const atEdge = (delta < 0 && idx <= 0) || (delta > 0 && idx >= list.length - 1);
 
-      if (card && !prefersReducedMotion()) {
-        const damped = atEdge
-          ? Math.max(-24, Math.min(24, -wheelAccumX * 0.2))
-          : Math.max(-72, Math.min(72, -wheelAccumX * 0.55));
-        card.style.transition = "none";
-        card.style.transform = `translate3d(${damped}px, 0, 0)`;
-        card.style.opacity = atEdge ? "1" : String(Math.max(0.68, 1 - Math.abs(damped) / 300));
+      if (!prefersReducedMotion()) {
+        const m = getCarouselMetrics();
+        const maxDrag = m ? m.stepPx * 0.45 : 220;
+        const offset = atEdge
+          ? Math.max(-28, Math.min(28, -wheelAccumX * 0.22))
+          : Math.max(-maxDrag, Math.min(maxDrag, -wheelAccumX * 1.15));
+        positionCarouselTrack(offset, false);
       }
 
       if (Math.abs(wheelAccumX) >= 72) {
@@ -4402,9 +4474,9 @@
         wheelPrevAbsX = ax;
         armWheelUnlock();
         if (atEdge) {
-          resetCardSwipe(card, true);
+          resetCardSwipe(true);
         } else {
-          slideOutAndStep(delta, card);
+          slideCarouselBy(delta);
         }
       }
     }, { passive: false });
@@ -4428,10 +4500,7 @@
     mainCard.addEventListener("mousedown", e => {
       if (e.button !== 0 || !canSwipeCard()) return;
       if (e.target.closest("input, select, textarea, a")) return;
-      if (swipeAnimTimer) {
-        clearTimeout(swipeAnimTimer);
-        swipeAnimTimer = null;
-      }
+      if (carouselAnimTimer) commitCarouselPending();
       mouseDown = true;
       mouseDragging = false;
       mouseStartX = e.clientX;
@@ -4457,13 +4526,11 @@
       }
       e.preventDefault();
       if (prefersReducedMotion()) return;
-      const card = mainCard.querySelector(".question-card");
-      if (!card) return;
+      const m = getCarouselMetrics();
+      if (!m) return;
       const atEdge = (dx > 0 && idx <= 0) || (dx < 0 && idx >= list.length - 1);
-      const damped = atEdge ? dx * 0.24 : Math.max(-160, Math.min(160, dx * 0.85));
-      card.style.transition = "none";
-      card.style.transform = `translate3d(${damped}px, 0, 0)`;
-      card.style.opacity = atEdge ? "1" : String(Math.max(0.58, 1 - Math.abs(damped) / 380));
+      const offset = atEdge ? dx * 0.25 : Math.max(-m.stepPx, Math.min(m.stepPx, dx));
+      positionCarouselTrack(offset, false);
     });
 
     function finishMouseDrag(clientX) {
@@ -4482,14 +4549,15 @@
       const dt = Date.now() - mouseStartTime;
       const delta = dx < 0 ? 1 : -1;
       const atEdge = (delta < 0 && idx <= 0) || (delta > 0 && idx >= list.length - 1);
-      const card = mainCard.querySelector(".question-card");
-      const shouldCommit = !atEdge && (Math.abs(dx) >= 64 || (dt < 260 && Math.abs(dx) >= 38));
+      const m = getCarouselMetrics();
+      const threshold = m ? Math.min(96, m.slideW * 0.22) : 64;
+      const shouldCommit = !atEdge && (Math.abs(dx) >= threshold || (dt < 260 && Math.abs(dx) >= 38));
 
       if (!shouldCommit) {
-        resetCardSwipe(card, true);
+        resetCardSwipe(true);
         return;
       }
-      slideOutAndStep(delta, card);
+      slideCarouselBy(delta);
     }
 
     window.addEventListener("mouseup", e => finishMouseDrag(e.clientX));
