@@ -1933,17 +1933,26 @@
     }
 
     /* Carousel Page-View Card Track */
+    #mainCard.is-carousel {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+    }
+
     .carousel-viewport {
       overflow: hidden;
       margin: -16px -20px -28px;
       padding: 16px 20px 28px;
       touch-action: pan-y;
+      box-sizing: border-box;
     }
 
     .carousel-track {
       display: flex;
       align-items: flex-start;
-      gap: 20px;
+      gap: 24px;
       will-change: transform;
     }
 
@@ -1951,6 +1960,14 @@
       flex: 0 0 100%;
       width: 100%;
       min-width: 0;
+    }
+
+    .carousel-slide .question-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      will-change: auto;
     }
 
     .carousel-slide:not(.is-active) {
@@ -1964,7 +1981,14 @@
         padding: 10px 12px 22px;
       }
       .carousel-track {
-        gap: 14px;
+        gap: 16px;
+      }
+      .carousel-slide .question-card {
+        border-radius: 20px;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03), 0 10px 28px -10px rgba(24, 24, 27, 0.08);
+      }
+      [data-theme="dark"] .carousel-slide .question-card {
+        box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 32px -12px rgba(0, 0, 0, 0.52);
       }
     }
 
@@ -2616,6 +2640,7 @@
       }
 
       if (!list.length) {
+        mainCard.classList.remove("is-carousel");
         const msg = mode === "wrong"
           ? "错题本目前是空的，继续保持！"
           : mode === "star"
@@ -2849,6 +2874,7 @@
         ? `<div class="carousel-slide" data-slot="next" aria-hidden="true">${buildQuestionCardHtml(list[idx + 1], idx + 1, false)}</div>`
         : "";
 
+      mainCard.classList.add("is-carousel");
       mainCard.innerHTML = `
         <div class="carousel-viewport" id="carouselViewport">
           <div class="carousel-track" id="carouselTrack">
@@ -2857,6 +2883,7 @@
         </div>
       `;
       positionCarouselTrack(0, false);
+      syncCarouselHeight("curr", false);
 
       // Bind events only on active slide
       const activeSlide = mainCard.querySelector('.carousel-slide[data-slot="curr"]');
@@ -3046,6 +3073,7 @@
     const prefersReducedMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let carouselAnimTimer = null;
+    let carouselAnimCleanup = null;
     let carouselPendingDelta = 0;
 
     function getCarouselMetrics() {
@@ -3054,14 +3082,31 @@
       if (!vp || !track) return null;
       const activeSlide = track.querySelector('.carousel-slide[data-slot="curr"]');
       const slideW = activeSlide ? activeSlide.getBoundingClientRect().width : vp.clientWidth;
-      const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 20;
+      const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 24;
       const hasPrev = !!track.querySelector('.carousel-slide[data-slot="prev"]');
       const stepPx = slideW + gap;
       const baseX = hasPrev ? -stepPx : 0;
       return { vp, track, slideW, stepPx, baseX };
     }
 
-    function positionCarouselTrack(offsetPx = 0, animate = false, durationMs = 250) {
+    function syncCarouselHeight(slot = "curr", animate = false, durationMs = 260) {
+      const vp = $("carouselViewport");
+      const track = $("carouselTrack");
+      if (!vp || !track) return;
+      const slide = track.querySelector(`.carousel-slide[data-slot="${slot}"]`);
+      if (!slide) return;
+      const card = slide.querySelector(".question-card") || slide;
+      const cs = getComputedStyle(vp);
+      const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+      const targetH = Math.ceil(card.getBoundingClientRect().height + padY);
+      if (!targetH) return;
+      vp.style.transition = animate && !prefersReducedMotion()
+        ? `height ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1)`
+        : "none";
+      vp.style.height = targetH + "px";
+    }
+
+    function positionCarouselTrack(offsetPx = 0, animate = false, durationMs = 260) {
       const m = getCarouselMetrics();
       if (!m) return;
       m.track.style.transition = animate && !prefersReducedMotion()
@@ -3070,10 +3115,23 @@
       m.track.style.transform = `translate3d(${m.baseX + offsetPx}px, 0, 0)`;
     }
 
+    function clearCarouselAnim() {
+      if (carouselAnimTimer) {
+        clearTimeout(carouselAnimTimer);
+        carouselAnimTimer = null;
+      }
+      if (carouselAnimCleanup) {
+        carouselAnimCleanup();
+        carouselAnimCleanup = null;
+      }
+    }
+
     function commitCarouselPending() {
-      if (!carouselAnimTimer) return;
-      clearTimeout(carouselAnimTimer);
-      carouselAnimTimer = null;
+      if (!carouselPendingDelta) {
+        clearCarouselAnim();
+        return;
+      }
+      clearCarouselAnim();
       const d = carouselPendingDelta;
       carouselPendingDelta = 0;
       const next = idx + d;
@@ -3087,7 +3145,7 @@
     function slideCarouselBy(delta) {
       const next = idx + delta;
       if (next < 0 || next >= list.length) return;
-      if (carouselAnimTimer) commitCarouselPending();
+      if (carouselPendingDelta) commitCarouselPending();
       if (idx + delta < 0 || idx + delta >= list.length) return;
       const m = getCarouselMetrics();
       if (prefersReducedMotion() || !m) {
@@ -3096,19 +3154,24 @@
         renderAll();
         return;
       }
+      const durationMs = 260;
       carouselPendingDelta = delta;
-      positionCarouselTrack(-delta * m.stepPx, true, 260);
-      carouselAnimTimer = setTimeout(() => {
-        carouselAnimTimer = null;
-        const d = carouselPendingDelta;
-        carouselPendingDelta = 0;
-        const target = idx + d;
-        if (target >= 0 && target < list.length) {
-          idx = target;
-          draftMulti.clear();
-          renderAll();
-        }
-      }, 265);
+      // Flush current drag/rest transform before enabling transition so animation never coalesces or snaps
+      void m.track.offsetWidth;
+      positionCarouselTrack(-delta * m.stepPx, true, durationMs);
+      syncCarouselHeight(delta > 0 ? "next" : "prev", true, durationMs);
+
+      const finish = () => {
+        if (!carouselPendingDelta) return;
+        commitCarouselPending();
+      };
+      const onEnd = (ev) => {
+        if (ev.target !== m.track || ev.propertyName !== "transform") return;
+        finish();
+      };
+      m.track.addEventListener("transitionend", onEnd);
+      carouselAnimCleanup = () => m.track.removeEventListener("transitionend", onEnd);
+      carouselAnimTimer = setTimeout(finish, durationMs + 120);
     }
 
     function goStep(delta, animate = false) {
@@ -3116,11 +3179,8 @@
         slideCarouselBy(delta);
         return;
       }
-      if (carouselAnimTimer) {
-        clearTimeout(carouselAnimTimer);
-        carouselAnimTimer = null;
-        carouselPendingDelta = 0;
-      }
+      clearCarouselAnim();
+      carouselPendingDelta = 0;
       const next = idx + delta;
       if (next < 0 || next >= list.length) return;
       idx = next;
@@ -3129,7 +3189,10 @@
     }
 
     window.addEventListener("resize", () => {
-      if (!carouselAnimTimer) positionCarouselTrack(0, false);
+      if (!carouselPendingDelta) {
+        positionCarouselTrack(0, false);
+        syncCarouselHeight("curr", false);
+      }
     });
 
     // Exam logic
@@ -3196,6 +3259,7 @@
     }
 
     function renderExamResult() {
+      mainCard.classList.remove("is-carousel");
       const total = exam.questions.length;
       let correct = 0;
       const bySec = {};
@@ -4457,16 +4521,8 @@
       const delta = wheelAccumX > 0 ? 1 : -1;
       const atEdge = (delta < 0 && idx <= 0) || (delta > 0 && idx >= list.length - 1);
 
-      if (!prefersReducedMotion()) {
-        const m = getCarouselMetrics();
-        const maxDrag = m ? m.stepPx * 0.45 : 220;
-        const offset = atEdge
-          ? Math.max(-28, Math.min(28, -wheelAccumX * 0.22))
-          : Math.max(-maxDrag, Math.min(maxDrag, -wheelAccumX * 1.15));
-        positionCarouselTrack(offset, false);
-      }
-
       if (Math.abs(wheelAccumX) >= 72) {
+        clearTimeout(wheelResetTimer);
         wheelAccumX = 0;
         wheelGestureLocked = true;
         wheelLockAt = now;
@@ -4478,6 +4534,16 @@
         } else {
           slideCarouselBy(delta);
         }
+        return;
+      }
+
+      if (!prefersReducedMotion()) {
+        const m = getCarouselMetrics();
+        const maxDrag = m ? m.stepPx * 0.45 : 220;
+        const offset = atEdge
+          ? Math.max(-28, Math.min(28, -wheelAccumX * 0.22))
+          : Math.max(-maxDrag, Math.min(maxDrag, -wheelAccumX * 1.15));
+        positionCarouselTrack(offset, false);
       }
     }, { passive: false });
 
