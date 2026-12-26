@@ -649,7 +649,7 @@
     }
 
 
-    #btnStar {
+    .q-star-btn {
       width: 32px;
       height: 32px;
       padding: 0;
@@ -673,11 +673,11 @@
     .mode-tab.active svg {
       opacity: 1;
     }
-    #btnStar:hover {
+    .q-star-btn:hover {
       background: var(--surface-hover);
       color: var(--text);
     }
-    #btnStar.active {
+    .q-star-btn.active {
       background: var(--warn-bg);
       border-color: var(--warn-border);
       color: var(--warn);
@@ -1634,7 +1634,7 @@
       .q-footer .q-nav-group:last-child .btn-icon { flex: 0 0 46px; width: 46px; }
       .q-footer.mob-empty { display: none; }
       .desktop-kbd-hint { display: none; }
-      #btnStar { display: none; }
+      .q-star-btn { display: none; }
 
       /* Mobile Fullscreen Answer Sheet */
       .sidebar {
@@ -2825,7 +2825,7 @@
               </div>
               <div style="display:flex;gap:6px;align-items:center">
                 ${isExam && exam.submitted ? `<button class="icon-btn icon-only"${idAttr("btnBackSummary")} aria-label="查看成绩单" title="查看成绩单"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>` : ""}
-                <button class="icon-btn icon-only ${isStar ? "active" : ""}"${idAttr("btnStar")} aria-label="${isStar ? "取消收藏" : "收藏本题"}" title="${isStar ? "已收藏 (S)" : "收藏 (S)"}">
+                <button class="icon-btn icon-only q-star-btn ${isStar ? "active" : ""}"${idAttr("btnStar")} aria-label="${isStar ? "取消收藏" : "收藏本题"}" title="${isStar ? "已收藏 (S)" : "收藏 (S)"}">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="${isStar ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 </button>
               </div>
